@@ -21,6 +21,28 @@ h1{margin:0;font-size:clamp(26px,3.6vw,40px);line-height:1.15;font-weight:800;co
 .sub{margin:4px 0 2px;color:#5a4a86;font-size:17px}
 .who{display:inline-block;background:rgba(255,255,255,.75);color:#6b3fe0;font-weight:800;font-size:16px;border-radius:999px;padding:3px 14px}
 .lnk{display:inline-flex;align-items:center;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 14px;font-weight:800;font-size:16px;text-decoration:none;min-height:44px}
+.intro{display:none}.intro.on{display:block}
+.ititle{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ititle .num{background:linear-gradient(135deg,#7c4dff,#b05cff);color:#fff;font-weight:800;font-size:34px;border-radius:18px;padding:6px 20px}
+.ititle h2{margin:0;font-size:clamp(28px,4vw,44px);color:#4b2bbf;line-height:1.15}
+.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:start}
+@media(max-width:820px){.igrid{grid-template-columns:minmax(0,1fr)}}
+.box h3{margin:0 0 6px;font-size:22px;color:#d6336c}
+.box p,.box li{font-size:19px;margin:4px 0}
+.box ul{margin:0;padding-inline-start:22px}
+.voc{list-style:none;padding:0;margin:0}
+.voc li{margin-bottom:8px}.voc b{background:#fff3bf;padding:0 6px;border-radius:6px}
+.why{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:700px){.why{grid-template-columns:minmax(0,1fr)}}
+.mini{position:relative;aspect-ratio:1/1;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;direction:ltr}
+.mini.w{aspect-ratio:4/3}.mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.kc{width:100%;border-collapse:collapse;table-layout:fixed;font-size:19px}
+.kc th,.kc td{border:2px solid var(--line);padding:8px;text-align:center;vertical-align:middle}
+.kc th{background:#f3efff;color:#4b2bbf;width:18%}
+.kc thead th{background:linear-gradient(120deg,#7c4dff,#b05cff);color:#fff;font-size:21px}
+.kc .mini{max-width:200px;margin:auto}
+.tip td,.tip th{font-size:17px}
+.start{font-size:21px;padding:14px 26px}
 .sessions .btn{font-size:19px}
 .dots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .dots .part{font-weight:800;font-size:14px;color:#6b3fe0;background:rgba(255,255,255,.75);border-radius:999px;padding:3px 10px}
@@ -73,13 +95,47 @@ label.chk input{width:26px;height:26px;accent-color:var(--green)}
     <a class="lnk" href="index.html">← المختبر</a>
   </div>
   <div class="row sessions" style="margin-top:12px">
-    <button class="btn on" data-ss="1">الحصة الأولى · التصنيف</button>
+    <button class="btn on" data-ss="0">مقدمة الدرس</button>
+    <button class="btn" data-ss="1">الحصة الأولى · التصنيف</button>
     <button class="btn" data-ss="2">الحصة الثانية · الرسم والحل</button>
     <button class="btn" data-ss="3">الواجب · تدرب ١٨ إلى ٢٩</button>
   </div>
   <nav class="dots" id="dots"></nav>
 </header>
 <main>
+  <section class="intro" id="intro">
+    <div class="ititle"><span class="num">٥-١</span><h2>حل نظام من معادلتين خطيتين بيانيًا</h2></div>
+    <div class="igrid">
+      <div>
+        <div class="card box"><h3>فيما سبق</h3><p>درستِ التمثيل البياني للمعادلات الخطية.</p></div>
+        <div class="card box"><h3>والآن</h3><ul><li>أتعرّف عدد حلول نظام مكوّن من معادلتين خطيتين.</li><li>أحلّ نظامًا مكوّنًا من معادلتين خطيتين بيانيًا.</li></ul></div>
+        <div class="card box"><h3>المفردات</h3><ul class="voc">
+          <li><b>نظام من معادلتين</b>: معادلتان معًا، وحلّه الزوج المرتب الذي يحقق المعادلتين كلتيهما.</li>
+          <li><b>النظام المتسق</b>: له حل واحد على الأقل؛ مستقيماه يتقاطعان أو ينطبقان.</li>
+          <li><b>النظام المستقل</b>: متسق وله حل واحد فقط.</li>
+          <li><b>النظام غير المستقل</b>: متسق وله عدد لا نهائي من الحلول.</li>
+          <li><b>النظام غير المتسق</b>: ليس له حل؛ مستقيماه متوازيان.</li></ul></div>
+      </div>
+      <div>
+        <div class="card box"><h3>لماذا؟</h3><div class="why">
+          <div><p>تكلفة إعداد أقراص مدمجة علمية ١٥٠٠ ريال، وتكلفة نسخ القرص الواحد ٤ ريالات، ويُباع بـ ١٠ ريالات. متى يبدأ الربح؟</p>
+          <p class="b"><b>التكلفة:</b> ص = ٤س + ١٥٠٠</p><p class="r"><b>المبيعات:</b> ص = ١٠س</p>
+          <p>المستقيمان يتقاطعان عند بيع <b>٢٥٠</b> قرصًا، فيبدأ الربح عند بيع أكثر من ٢٥٠ قرصًا.</p></div>
+          <div class="mini w"><canvas id="cvWhy"></canvas></div></div></div>
+        <div class="card box"><h3>مفهوم أساسي: الحلول الممكنة</h3>
+          <table class="kc"><thead><tr><th></th><th>حل واحد فقط</th><th>عدد لا نهائي</th><th>لا يوجد حل</th></tr></thead><tbody>
+          <tr><th>المصطلح</th><td>متسق ومستقل</td><td>متسق وغير مستقل</td><td>غير متسق</td></tr>
+          <tr><th>التمثيل البياني</th><td><div class="mini"><canvas id="k1"></canvas></div></td><td><div class="mini"><canvas id="k2"></canvas></div></td><td><div class="mini"><canvas id="k3"></canvas></div></td></tr>
+          </tbody></table></div>
+        <div class="card box"><h3>إرشاد للدراسة: عدد الحلول</h3><p>عندما تُكتب المعادلتان على الصورة ص = م س + ب، فإن قيم م و ب تحدد عدد الحلول:</p>
+          <table class="kc tip"><thead><tr><th style="width:auto">المقارنة بين قيم م و ب</th><th style="width:auto">عدد الحلول</th></tr></thead><tbody>
+          <tr><td>قيمتا م مختلفتان</td><td>حل واحد</td></tr>
+          <tr><td>قيمتا م متساويتان، وقيمتا ب مختلفتان</td><td>لا يوجد حل</td></tr>
+          <tr><td>قيمتا م متساويتان، وقيمتا ب متساويتان</td><td>عدد لا نهائي</td></tr></tbody></table></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn solid start" id="goS1">ابدئي الحصة الأولى ←</button></div>
+  </section>
   <section class="q">
     <div class="fig" id="figBox"><canvas id="cv"></canvas></div>
     <div id="work"></div>
@@ -189,7 +245,7 @@ const Q=[
 const PART={1:'التصنيف (مثل تحقق ١)',2:'التمثيل البياني والحل (مثل تحقق ٢)',3:'من واقع الحياة (مثل تحقق ٣)'};
 Q.forEach(q=>{q.s=q.n>=18?3:q.p===1?1:2});
 Q.sort((a,b)=>a.s-b.s||a.n-b.n);
-let sess=1;const inS=()=>Q.map((q,j)=>j).filter(j=>Q[j].s===sess);
+let sess=0;const inS=()=>Q.map((q,j)=>j).filter(j=>Q[j].s===sess);
 let i=0;const S=Q.map(()=>({show:[],ans:null,v:[0,0],done:false}));
 
 function dots(){
@@ -272,10 +328,23 @@ function check(){
 function go(j){i=j;dots();work();draw();window.scrollTo({top:0,behavior:'smooth'})}
 const step=d=>{const L2=inS(),k=L2.indexOf(i)+d;if(k>=0&&k<L2.length)go(L2[k])};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{sess=+b.dataset.ss;go(inS()[0])});
+
+function intro(){
+  const mk=(id,lines,pts)=>graph($(id),{x0:-5,x1:5,y0:-5,y1:5,xs:1,ys:1,lab:10,ylab:10,center:true,lines,pts:pts||[]});
+  graph($('cvWhy'),{x0:0,x1:500,y0:0,y1:3000,xs:50,ys:500,lab:100,ylab:500,pad:{l:46,r:12,t:12,b:28},
+    lines:[{m:4,b:1500,color:BLUE,from:0,to:500},{m:10,b:0,color:RED,from:0,to:500}],pts:[{x:250,y:2500,color:GREEN,r:8,label:pt(250,2500)}]});
+  mk('k1',[{m:2,b:-1,color:BLUE},{m:-1.5,b:2,color:RED}]);
+  mk('k2',[{m:1.5,b:-1,color:BLUE},{m:1.5,b:-1,color:RED,dash:[12,10]}]);
+  mk('k3',[{m:2,b:-2,color:BLUE},{m:2,b:2,color:RED}]);
+}
+function show(){const z=sess===0;$('intro').classList.toggle('on',z);document.querySelector('.q').style.display=z?'none':'';document.querySelector('.nav').style.display=z?'none':'';$('dots').style.display=z?'none':'';
+  document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',+b.dataset.ss===sess));if(z)intro()}
+$('goS1').onclick=()=>{sess=1;show();go(inS()[0])};
+['cvWhy','k1','k2','k3'].forEach(id=>{const r=new ResizeObserver(()=>{if(sess===0)intro()});r.observe($(id))});
+document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{sess=+b.dataset.ss;show();if(sess)go(inS()[0]);else window.scrollTo({top:0,behavior:'smooth'})});
 const ro=new ResizeObserver(draw);ro.observe($('cv'));
 document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
-go(0);
+show();
 }
 </script>
 </body>
