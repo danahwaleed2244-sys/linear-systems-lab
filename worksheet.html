@@ -135,7 +135,15 @@ const KIND={'1':'حل واحد · متسق ومستقل','0':'لا يوجد حل
 const kindOf=(A,B)=>mv(A)!==mv(B)?'1':A.b!==B.b?'0':'inf';
 
 /* QUESTIONS (على نمط تحقق من فهمك) */
+const BK=[{m:[-3,1],b:1,c:'#1d6fd1'},{m:[3,1],b:1,c:'#e03131'},{m:[1,1],b:-3,c:'#2f9e44'},{m:[1,1],b:3,c:'#9c36b5'}];
+const bk=(j,o)=>Object.assign({},BK[j],o?{o}:{});
 const Q=[
+ {p:1,book:1,e:[bk(0),bk(1)]},
+ {p:1,book:1,e:[bk(1),bk(2)]},
+ {p:1,book:1,e:[bk(2),bk(3)]},
+ {p:1,book:1,e:[bk(3),bk(3,'س − ص = −٣')]},
+ {p:2,book:1,e:[{m:[1,1],b:4},{m:[-1,1],b:-4}]},
+ {p:2,book:1,e:[{m:[1,1],b:3},{m:[2,1],b:4}]},
  {p:1,e:[{m:[3,1],b:-2},{m:[-1,1],b:2}]},
  {p:1,e:[{m:[-2,1],b:4},{m:[-2,1],b:-1}]},
  {p:1,e:[{m:[1,1],b:3},{m:[1,1],b:3,o:'٢ص = ٢س + ٦'}]},
@@ -153,11 +161,11 @@ const PART={1:'التصنيف (مثل تحقق ١)',2:'التمثيل البيا
 let i=0;const S=Q.map(()=>({show:[],ans:null,v:[0,0],done:false}));
 
 function dots(){
-  let h='',lp=0;Q.forEach((q,j)=>{if(q.p!==lp){h+='<span class="part">'+['','التصنيف','الرسم والحل','واقع الحياة'][q.p]+'</span>';lp=q.p}
+  let h='',lp='';Q.forEach((q,j)=>{const g=q.book?'تأكد · مثال '+ar(q.p):['','تدريب: التصنيف','تدريب: الرسم والحل','واقع الحياة'][q.p];if(g!==lp){h+='<span class="part">'+g+'</span>';lp=g}
     h+='<button class="'+(j===i?'cur':S[j].done?'done':'')+'" data-j="'+j+'" aria-label="السؤال '+(j+1)+'">'+ar(j+1)+'</button>'});
   $('dots').innerHTML=h;$('dots').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(+b.dataset.j));
 }
-function eqLine(E,k){return '<div class="eq '+k+'">'+(E.o||eqH(E))+'</div>'}
+function eqLine(E,k){return '<div class="eq '+k+'"'+(E.c?' style="color:'+E.c+'"':'')+'>'+(E.o||eqH(E))+'</div>'}
 function draw(){
   const q=Q[i],s=S[i],cv=$('cv');$('figBox').className='fig'+(q.p===3?' wide':'');
   if(q.p===3){
@@ -166,7 +174,8 @@ function draw(){
     graph(cv,{x0:0,x1:q.xmax,y0:0,y1:q.ymax,xs:1,ys:q.ys,lab:1,ylab:q.ys,pad:{l:46,r:16,t:16,b:30},lines,pts});return;
   }
   const lines=[],pts=[],stairs=[];
-  q.e.forEach((E,k)=>{const col=k?RED:BLUE,m=mv(E);
+  if(q.book&&q.p===1)BK.forEach(E=>{if(!q.e.some(F=>F.m[0]===E.m[0]&&F.b===E.b))lines.push({m:mv(E),b:E.b,color:'#ddd6f3',w:3})});
+  q.e.forEach((E,k)=>{const col=E.c||(k?RED:BLUE),m=mv(E);
     if(q.p===1||s.show.includes('L'+k)){lines.push({m,b:E.b,color:col,dash:(k&&kindOf(...q.e)==='inf')?[14,12]:[]})}
     if(q.p===2&&s.show.includes('L'+k)){pts.push({x:0,y:E.b,color:col,r:8});stairs.push({x:0,y:E.b,run:E.m[1],rise:E.m[0],color:col});pts.push({x:E.m[1],y:E.b+E.m[0],color:col,r:8})}
   });
@@ -175,7 +184,7 @@ function draw(){
 }
 function sub(E,x,y){return ar(y)+' = '+(E.m[1]===1?ar(E.m[0]):'('+ar(E.m[0])+' ÷ '+ar(E.m[1])+')')+' × ('+ar(x)+')'+(E.b>=0?' + '+ar(E.b):' − '+ar(-E.b))+' ✓'}
 function work(){
-  const q=Q[i],s=S[i];let h='<span class="tag">السؤال '+ar(i+1)+' · '+PART[q.p]+'</span>';
+  const q=Q[i],s=S[i];let h='<span class="tag">السؤال '+ar(i+1)+' · '+(q.book?'تأكد · مثال '+ar(q.p):'تدريب إضافي · '+PART[q.p])+'</span>';
   if(q.p===1){
     h+='<p class="qt">استعملي التمثيل البياني لتحددي: هل النظام متسق أم غير متسق، ومستقل أم غير مستقل؟</p><div class="card">'+eqLine(q.e[0],'b')+eqLine(q.e[1],'r')+'</div>';
     const right=kindOf(...q.e);
