@@ -347,5 +347,85 @@ document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(1);if(e.key=
 show();
 }
 </script>
+<style>
+#penLayer{position:absolute;top:0;left:0;z-index:50;pointer-events:none;touch-action:auto}
+#penLayer.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+#penBar{position:fixed;bottom:14px;left:14px;max-width:min(540px,calc(100vw - 28px));z-index:60;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;background:#fff;border:2px solid #e4dcff;border-radius:22px;padding:8px 10px;box-shadow:0 10px 30px rgba(76,43,191,.22);direction:rtl;font-family:Tajawal,sans-serif}
+#penBar button{border:2px solid #e4dcff;background:#fff;color:#4b2bbf;border-radius:14px;min-width:46px;height:46px;padding:0 10px;font:800 16px Tajawal,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#penBar button.on{background:#7c4dff;border-color:#7c4dff;color:#fff}
+#penBar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#penBar .sw{width:34px;min-width:34px;height:34px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 2px #e4dcff}
+#penBar .sw.on{box-shadow:0 0 0 3px #7c4dff}
+#penBar .sep{width:2px;height:30px;background:#eee8ff;margin:0 2px}
+#penBar .tools{display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+#penBar.open .tools{display:flex}
+@media print{#penBar{display:none}}
+body{padding-bottom:84px}
+</style>
+<canvas id="penLayer"></canvas>
+<div id="penBar" role="toolbar" aria-label="أدوات القلم">
+  <button id="penToggle" title="القلم"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span>القلم</span></button>
+  <div class="tools">
+    <span class="sep"></span>
+    <button class="sw on" data-c="#2d2350" style="background:#2d2350" aria-label="أسود"></button>
+    <button class="sw" data-c="#1d6fd1" style="background:#1d6fd1" aria-label="أزرق"></button>
+    <button class="sw" data-c="#f0436a" style="background:#f0436a" aria-label="أحمر"></button>
+    <button class="sw" data-c="#12b886" style="background:#12b886" aria-label="أخضر"></button>
+    <button class="sw" data-c="#ff9f1a" style="background:#ff9f1a" aria-label="برتقالي"></button>
+    <span class="sep"></span>
+    <button data-t="pen" class="on" title="قلم رفيع"><svg viewBox="0 0 24 24"><path d="M5 19c4-6 9-11 14-14"/></svg>رفيع</button>
+    <button data-t="thick" title="قلم عريض"><svg viewBox="0 0 24 24" style="stroke-width:4.5"><path d="M5 19c4-6 9-11 14-14"/></svg>عريض</button>
+    <button data-t="hl" title="تظليل"><svg viewBox="0 0 24 24"><path d="M4 18h16" style="stroke-width:6;opacity:.45"/><path d="M9 14l7-9 3 2-7 9z"/></svg>تظليل</button>
+    <button data-t="er" title="المسّاحة"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l8-9 7 6-7 8H9z"/></svg>مسّاحة</button>
+    <span class="sep"></span>
+    <button id="penUndo" title="تراجع"><svg viewBox="0 0 24 24"><path d="M9 7l-5 4 5 4"/><path d="M4 11h10a6 6 0 010 12h-3"/></svg>تراجع</button>
+    <button id="penClear" title="مسح الكل"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>مسح الكل</button>
+  </div>
+</div>
+<script>
+{
+const cv=document.getElementById('penLayer'),bar=document.getElementById('penBar'),ctx=cv.getContext('2d');
+const store={};let on=false,color='#2d2350',tool='pen',cur=null,key='',W=0,H=0,dpr=1;
+const keyNow=()=>document.querySelector('.intro.on')?'intro':(document.querySelector('.panel.on')||{}).id||((document.querySelector('.tag')||{}).textContent)||'page';
+const strokes=()=>store[key]||(store[key]=[]);
+function size(){
+  cv.style.width='0px';cv.style.height='0px';
+  const w=Math.max(document.documentElement.scrollWidth,innerWidth),h=Math.max(document.documentElement.scrollHeight,innerHeight);
+  if(w!==W||h!==H){W=w;H=h;dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(16e6/(w*h)));cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  cv.style.width=W+'px';cv.style.height=H+'px';redraw();
+}
+function line(s){
+  if(s.p.length<1)return;ctx.save();ctx.strokeStyle=s.c;ctx.lineWidth=s.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=s.a;
+  ctx.beginPath();const p=s.p;ctx.moveTo(p[0][0],p[0][1]);
+  if(p.length===1)ctx.lineTo(p[0][0]+.1,p[0][1]);
+  for(let k=1;k<p.length-1;k++){const mx=(p[k][0]+p[k+1][0])/2,my=(p[k][1]+p[k+1][1])/2;ctx.quadraticCurveTo(p[k][0],p[k][1],mx,my)}
+  if(p.length>1)ctx.lineTo(p[p.length-1][0],p[p.length-1][1]);ctx.stroke();ctx.restore();
+}
+function redraw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);strokes().forEach(line);if(cur&&cur.p)line(cur)}
+function check(){const k=keyNow();if(k!==key){key=k;cur=null;redraw()}}
+setInterval(()=>{check();const w=Math.max(document.documentElement.scrollWidth,innerWidth),h=Math.max(document.documentElement.scrollHeight,innerHeight);if(Math.abs(h-H)>2||Math.abs(w-W)>2)size()},300);
+addEventListener('resize',size);
+const pos=e=>[e.pageX,e.pageY];
+function erase(x,y){const r=18,a=strokes();for(let j=a.length-1;j>=0;j--){if(a[j].p.some(q=>Math.hypot(q[0]-x,q[1]-y)<r+a[j].w/2)){a.splice(j,1)}}redraw()}
+cv.addEventListener('pointerdown',e=>{if(!on)return;check();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const [x,y]=pos(e);if(tool==='er'){erase(x,y);cur={er:1};return}
+  cur={c:color,w:tool==='thick'?9:tool==='hl'?22:4,a:tool==='hl'?.35:1,p:[[x,y]]};redraw()});
+cv.addEventListener('pointermove',e=>{if(!on||!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  if(cur.er){const[x,y]=pos(e);erase(x,y);return}
+  evs.forEach(ev=>cur.p.push(pos(ev)));redraw()});
+const end=()=>{if(cur&&!cur.er&&cur.p.length)strokes().push(cur);cur=null;redraw()};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function setOn(v){on=v;cv.classList.toggle('on',on);bar.classList.toggle('open',on);document.getElementById('penToggle').classList.toggle('on',on);
+  document.querySelector('#penToggle span').textContent=on?'إيقاف القلم':'القلم';size()}
+document.getElementById('penToggle').onclick=()=>setOn(!on);
+bar.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{color=b.dataset.c;bar.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));if(tool==='er')pick('pen')});
+function pick(t){tool=t;bar.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t))}
+bar.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>pick(b.dataset.t));
+document.getElementById('penUndo').onclick=()=>{strokes().pop();redraw()};
+document.getElementById('penClear').onclick=()=>{store[key]=[];redraw()};
+key=keyNow();size();
+}
+</script>
+
 </body>
 </html>
