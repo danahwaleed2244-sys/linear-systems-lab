@@ -141,7 +141,7 @@ const fr=(n,d)=>(n<0?'−':'')+'<span class="fr"><span>'+ar(Math.abs(n))+'</span
 const slopeH=E=>E.m[1]===1?ar(E.m[0]):(E.m[0]<0?'−':'')+'<span class="fr"><span>'+ar(Math.abs(E.m[0]))+'</span><span>'+ar(E.m[1])+'</span></span>';
 const KIND={'1':'حل واحد · متسق ومستقل','0':'لا يوجد حل · غير متسق','inf':'عدد لا نهائي · متسق وغير مستقل'};
 const kindOf=(A,B)=>(isV(A)||isV(B))?(isV(A)&&isV(B)?(A.v===B.v?'inf':'0'):'1'):mv(A)!==mv(B)?'1':A.b!==B.b?'0':'inf';
-const inter=(A,B)=>{if(isV(A)){const x=A.v;return[x,mv(B)*x+B.b]}if(isV(B)){const x=B.v;return[x,mv(A)*x+A.b]}const x=(B.b-A.b)/(mv(A)-mv(B));return[x,mv(A)*x+A.b]};
+const inter=(A,B)=>{if(isV(A)){const x=A.v;return[x,Math.round((mv(B)*x+B.b)*1e6)/1e6]}if(isV(B)){const x=B.v;return[x,Math.round((mv(A)*x+A.b)*1e6)/1e6]}const R=v=>Math.round(v*1e6)/1e6,x=R((B.b-A.b)/(mv(A)-mv(B)));return[x,R(mv(A)*x+A.b)]};
 const lineOf=(E,color,o={})=>isV(E)?{vx:E.v,color,...o}:{m:mv(E),b:E.b,color,...o};
 
 /* QUESTIONS (على نمط تحقق من فهمك) */
@@ -167,7 +167,23 @@ const Q=[
  {n:14,src:'td',p:2,e:[{m:[-1,1],b:4,o:'س + ص = ٤'},{m:[-1,1],b:4,o:'٣س + ٣ص = ١٢'}]},
  {n:15,src:'td',p:2,e:[{m:[1,1],b:2,o:'س − ص = −٢'},{m:[1,1],b:2,o:'−س + ص = ٢'}]},
  {n:16,src:'td',p:2,e:[{m:[-1,2],b:1.5,bh:fr(3,2),o:'س + ٢ص = ٣'},{v:5,o:'س = ٥'}]},
- {n:17,src:'td',p:2,e:[{m:[-2,1],b:-4,o:'٢س + ص = −٤'},{m:[-2,1],b:3,o:'ص + ٢س = ٣'}]}
+ {n:17,src:'td',p:2,e:[{m:[-2,1],b:-4,o:'٢س + ص = −٤'},{m:[-2,1],b:3,o:'ص + ٢س = ٣'}]},
+ {n:18,src:'td',p:3,story:'<b>هوايات:</b> يتنافس خالد وسعود في جمع الطوابع التذكارية. لدى خالد ٣٠ طابعًا ويضيف إليها أسبوعيًا ٤٠ طابعًا، ولدى سعود ٥٠ طابعًا ويضيف إليها ٣٠ طابعًا كل أسبوع.<br>أ) اكتبي معادلة تعبّر عن عدد الطوابع التي جمعها كل منهما. ب) مثّلي كل معادلة بيانيًا.<br>جـ) بعد كم أسبوع يصبح لدى كل منهما العدد نفسه من الطوابع؟',
+  names:['خالد','سعود'],e:[{m:[40,1],b:30},{m:[30,1],b:50}],xl:'عدد الأسابيع',yl:'عدد الطوابع',unit:'أسابيع',yu:'طابعًا',when:'بعد أسبوعين',xmax:10,ymax:450,ys:50},
+ {n:19,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[1,2],b:0},{m:[1,1],b:2}]},
+ {n:20,src:'td',g:'تدرب · مسائل إضافية',p:2,r:[-5,15,-18,2],e:[{m:[2,1],b:-17},{m:[1,1],b:-10}]},
+ {n:21,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[3,4],b:6,o:'−٣س + ٤ص = ٢٤'},{m:[4,1],b:-7,o:'٤س − ص = ٧'}]},
+ {n:22,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[1,4],b:-0.75,bh:fr(3,4),o:'٢س − ٨ص = ٦'},{m:[1,4],b:-0.75,bh:fr(3,4),o:'س − ٤ص = ٣'}]},
+ {n:23,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[2,3],b:-2,o:'٤س − ٦ص = ١٢'},{m:[2,3],b:-2,o:'−٢س + ٣ص = −٦'}]},
+ {n:24,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[-2,3],b:10/3,bh:fr(10,3),o:'٢س + ٣ص = ١٠'},{m:[-2,3],b:2,o:'٤س + ٦ص = ١٢'}]},
+ {n:25,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[-3,2],b:5,o:'٣س + ٢ص = ١٠'},{m:[-2,3],b:10/3,bh:fr(10,3),o:'٢س + ٣ص = ١٠'}]},
+ {n:26,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[-3,2],b:0.5,bh:fr(1,2),o:fr(3,4)+'س + '+fr(1,2)+'ص = '+fr(1,4)},{m:[-4,3],b:1,o:fr(2,3)+'س + '+fr(1,2)+'ص = '+fr(1,2)}]},
+ {n:27,src:'td',p:3,story:'<b>تصوير:</b> افترضي أن ص تمثل عدد آلات التصوير التي باعها متجر (بالمئات)، وس عدد السنوات منذ عام ١٤٢٠هـ. المعادلة ص = ١٢٫٥س + ١٠٫٩ تعبّر عن آلات التصوير الرقمية، والمعادلة ص = −٩٫١س + ٧٨٫٨ تعبّر عن آلات التصوير العادية.<br>أ) مثّلي كل معادلة بيانيًا. ب) ما العام الذي تتجاوز فيه مبيعات الرقمية مبيعات العادية؟<br>جـ) في أي عام ستتوقف مبيعات آلات التصوير العادية؟',
+  names:['الرقمية','العادية'],e:[{m:[12.5,1],b:10.9},{m:[-9.1,1],b:78.8}],xl:'عدد السنوات منذ ١٤٢٠هـ',yl:'عدد آلات التصوير (بالمئات)',xmax:10,ymax:140,ys:20,
+  year:1420,target:4,ask:'العام الذي تتجاوز فيه الرقمية العادية',
+  okMsg:'✓ صحيح! المستقيمان يتقاطعان عند س ≈ ٣٫١، أي خلال عام ١٤٢٣هـ، فتتجاوز مبيعات الرقمية العادية في عام ١٤٢٤هـ.<br>جـ) مستقيم العادية يقطع محور س عند س ≈ ٨٫٧، أي تتوقف مبيعاتها نحو عام ١٤٢٩هـ.'},
+ {n:28,src:'td',g:'تدرب · مسائل إضافية',p:2,e:[{m:[3,5],b:-5,o:'٢ص = ١٫٢س − ١٠'},{m:[3,5],b:0,o:'٤ص = ٢٫٤س'}]},
+ {n:29,src:'td',g:'تدرب · مسائل إضافية',p:2,r:[-2,16,-1,17],e:[{m:[-8,3],b:16,o:'س = ٦ − '+fr(3,8)+'ص'},{m:[-8,3],b:16,o:'٤ = '+fr(2,3)+'س + '+fr(1,4)+'ص'}]}
 ];
 const PART={1:'التصنيف (مثل تحقق ١)',2:'التمثيل البياني والحل (مثل تحقق ٢)',3:'من واقع الحياة (مثل تحقق ٣)'};
 Q.forEach(q=>{q.s=q.p===1?1:2});
@@ -177,7 +193,7 @@ let i=0;const S=Q.map(()=>({show:[],ans:null,v:[0,0],done:false}));
 
 function dots(){
   document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',+b.dataset.ss===sess));
-  let h='',lp='';inS().forEach((j,pos)=>{const q=Q[j];const g=(q.src==='tk'?'تأكد':'تدرب')+' · مثال '+ar(q.p);if(g!==lp){h+='<span class="part">'+g+'</span>';lp=g}
+  let h='',lp='';inS().forEach((j,pos)=>{const q=Q[j];const g=q.g||(q.src==='tk'?'تأكد':'تدرب')+' · مثال '+ar(q.p);if(g!==lp){h+='<span class="part">'+g+'</span>';lp=g}
     h+='<button class="'+(j===i?'cur':S[j].done?'done':'')+'" data-j="'+j+'" aria-label="السؤال '+q.n+'">'+ar(q.n)+'</button>'});
   $('dots').innerHTML=h;$('dots').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(+b.dataset.j));
 }
@@ -186,7 +202,7 @@ function draw(){
   const q=Q[i],s=S[i],cv=$('cv');$('figBox').className='fig'+(q.p===3?' wide':'');
   if(q.p===3){
     const lines=[],pts=[];if(s.show.includes('g')){q.e.forEach((E,k)=>lines.push({m:mv(E),b:E.b,color:k?RED:BLUE,from:0,to:q.xmax}))}
-    if(s.show.includes('sol')){const[x,y]=inter(...q.e);pts.push({x,y,color:GREEN,r:10,label:pt(x,y)})}
+    if(s.show.includes('sol')){const[x,y]=inter(...q.e);pts.push({x,y,color:GREEN,r:10,label:pt(Math.round(x*10)/10,Math.round(y*10)/10)})}
     graph(cv,{x0:0,x1:q.xmax,y0:0,y1:q.ymax,xs:1,ys:q.ys,lab:1,ylab:q.ys,pad:{l:46,r:16,t:16,b:30},lines,pts});return;
   }
   const lines=[],pts=[],stairs=[];
@@ -197,11 +213,11 @@ function draw(){
     else if(q.p===2&&s.show.includes('L'+k)){pts.push({x:0,y:E.b,color:col,r:8});stairs.push({x:0,y:E.b,run:E.m[1],rise:E.m[0],color:col});pts.push({x:E.m[1],y:E.b+E.m[0],color:col,r:8})}
   });
   if(s.show.includes('sol')&&kindOf(...q.e)==='1'){const[x,y]=inter(...q.e);pts.push({x,y,color:GREEN,r:11,label:pt(x,y)})}
-  graph(cv,{...L,lines,pts,stairs});
+  graph(cv,{...L,...(q.r?{x0:q.r[0],x1:q.r[1],y0:q.r[2],y1:q.r[3]}:{}),lines,pts,stairs});
 }
-function sub(E,x,y){if(isV(E))return 'س = '+ar(x)+' ✓';return ar(y)+' = '+(E.m[1]===1?ar(E.m[0]):'('+ar(E.m[0])+' ÷ '+ar(E.m[1])+')')+' × ('+ar(x)+')'+(E.b>=0?' + '+ar(E.b):' − '+ar(-E.b))+' ✓'}
+function sub(E,x,y){if(isV(E))return 'س = '+ar(x)+' ✓';const bs=E.bh||ar(Math.abs(E.b));return ar(y)+' = '+(E.m[1]===1?ar(E.m[0]):'('+slopeH(E)+')')+' × ('+ar(x)+')'+(E.b>=0?' + '+bs:' − '+bs)+' ✓'}
 function work(){
-  const q=Q[i],s=S[i];let h='<span class="tag">'+(sess===1?'الحصة الأولى':'الحصة الثانية')+' · '+(q.src==='tk'?'تأكد':'تدرب وحل المسائل')+' · مثال '+ar(q.p)+' · السؤال '+ar(q.n)+'</span>';
+  const q=Q[i],s=S[i];let h='<span class="tag">'+(sess===1?'الحصة الأولى':'الحصة الثانية')+' · '+(q.g||(q.src==='tk'?'تأكد':'تدرب وحل المسائل')+' · مثال '+ar(q.p))+' · السؤال '+ar(q.n)+'</span>';
   if(q.p===1){
     h+='<p class="qt">استعملي التمثيل البياني لتحددي: هل النظام متسق أم غير متسق، ومستقل أم غير مستقل؟</p><div class="card">'+eqLine(q.e[0],'b')+eqLine(q.e[1],'r')+'</div>';
     const right=kindOf(...q.e);
@@ -222,18 +238,18 @@ function work(){
     h+='<p class="qt">'+q.story+'</p>';
     h+='<div class="row"><button class="btn'+(s.show.includes('e')?' on':'')+'" data-s="e">اكتبي المعادلتين</button><button class="btn'+(s.show.includes('g')?' on':'')+'" data-s="g">مثّليهما بيانيًا</button></div>';
     if(s.show.includes('e'))h+='<div class="card" style="margin-top:10px">لتكن س = '+q.xl+'، ص = '+q.yl+'<div class="eq b">'+q.names[0]+': '+eqH(q.e[0])+'</div><div class="eq r">'+q.names[1]+': '+eqH(q.e[1])+'</div></div>';
-    h+='<div class="card" style="margin-top:10px"><b>إجابة الصف: '+q.xl+'</b><div class="pair">'+stp(0)+'<span>'+q.unit+'</span></div><div class="row"><button class="btn solid" id="chk">تحقّقي</button></div><div class="msg" id="msg"></div></div>';
+    h+='<div class="card" style="margin-top:10px"><b>إجابة الصف: '+(q.ask||q.xl)+'</b><div class="pair">'+stp(0)+'<span>'+(q.year?'هـ':q.unit)+'</span></div><div class="row"><button class="btn solid" id="chk">تحقّقي</button></div><div class="msg" id="msg"></div></div>';
   }
   $('work').innerHTML=h;
   $('work').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{s.ans=b.dataset.k;s.done=true;work();dots()});
   $('work').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;s.show.includes(k)?s.show=s.show.filter(x=>x!==k):s.show.push(k);work();draw()});
-  $('work').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[j,d]=b.dataset.d.split(',').map(Number);const lo=q.p===3?0:-10,hi=q.p===3?q.xmax:10;s.v[j]=Math.max(lo,Math.min(hi,s.v[j]+d));b.parentNode.querySelector('output').textContent=ar(s.v[j])});
+  $('work').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[j,d]=b.dataset.d.split(',').map(Number);const lo=q.p===3?0:-10,hi=q.p===3?q.xmax:10;s.v[j]=Math.max(lo,Math.min(hi,s.v[j]+d));b.parentNode.querySelector('output').textContent=ar((q.year||0)+s.v[j])});
   $('work').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{s.num=b.dataset.n;$('work').querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x===b))});
   const cb=$('chk');if(cb)cb.onclick=check;
   if(s.msg){$('msg').className='msg '+s.msg[0];$('msg').innerHTML=s.msg[1]}
   {const L2=inS();$('prev').disabled=i===L2[0];$('next').disabled=i===L2[L2.length-1];}
 }
-const stp=j=>'<span class="step"><button data-d="'+j+',1" aria-label="زيادة">+</button><output>'+ar(S[i].v[j])+'</output><button data-d="'+j+',-1" aria-label="نقص">−</button></span>';
+const stp=j=>'<span class="step"><button data-d="'+j+',1" aria-label="زيادة">+</button><output>'+ar((Q[i].year||0)+S[i].v[j])+'</output><button data-d="'+j+',-1" aria-label="نقص">−</button></span>';
 function check(){
   const q=Q[i],s=S[i],[A,B]=q.e,k=kindOf(A,B);let ok,txt;
   if(q.p===2){
@@ -246,8 +262,9 @@ function check(){
         :'✓ تقدير جيد! الحل ليس عددًا صحيحًا، والحل الدقيق '+q.exact+' ≈ '+pt(Math.round(x*10)/10,Math.round(y*10)/10)+'<br>التمثيل البياني يعطي أحيانًا حلًا تقريبيًا';}
     else if(k==='0'){ok=s.num==='0';txt=ok?'✓ صحيح! الميل نفسه '+(isV(A)?'':slopeH(A))+' والمقطعان مختلفان، فالمستقيمان متوازيان ولا يوجد حل (غير متسق)':'✗ ارسمي المستقيمين وانظري: هل يتقاطعان أصلًا؟'}
     else{ok=s.num==='inf';txt=ok?'✓ صحيح! بعد التحويل المعادلتان هما '+eqH(A)+'، فالمستقيمان منطبقان وللنظام عدد لا نهائي من الحلول (متسق وغير مستقل)':'✗ حوّلي المعادلتين إلى صورة ص = م س + ب وقارني بينهما'}
+  }else if(q.year){ok=s.v[0]===q.target;txt=ok?q.okMsg:'✗ ليس بعد. مثّلي المعادلتين، ثم ابحثي عن أول عام يكون فيه المستقيم الأزرق فوق الأحمر';
   }else{const[x,y]=inter(A,B);ok=s.v[0]===x;
-    txt=ok?'✓ صحيح! بعد '+ar(x)+' '+q.unit+' يتساويان عند '+ar(y)+' '+q.yu+(q.after||''):'✗ ليس بعد. مثّلي المعادلتين وابحثي عن نقطة التقاطع';}
+    txt=ok?'✓ صحيح! '+(q.when||'بعد '+ar(x)+' '+q.unit)+' يتساويان عند '+ar(y)+' '+q.yu+(q.after||''):'✗ ليس بعد. مثّلي المعادلتين وابحثي عن نقطة التقاطع';}
   if(ok){s.done=true;if(!s.show.includes('sol'))s.show.push('sol');if(q.p===3&&!s.show.includes('g'))s.show.push('g')}
   s.msg=[ok?'ok':'no',txt];work();draw();dots();
 }
