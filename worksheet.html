@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورقة عمل الأنظمة الخطية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright classroom worksheet solved together on a projector
+   IDEA: a printed worksheet whose answers unfold step by step
+   PICTURE: large graph-paper grid beside each question
+   COLOUR and TYPE: pink-violet-sky header, violet buttons, book blue/red lines; Tajawal
+   LAYOUT: header, numbered question dots, one question per screen, grid + work column */
+:root{color-scheme:light;--bg:#fff;--page:#fffaf5;--ink:#2d2350;--line:#e4dcff;--green:#7c4dff;--ok:#12b886;--blue:#1d6fd1;--red:#f0436a;--purple:#b05cff;--sun:#ffc83d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:19px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+header{background:linear-gradient(120deg,#ffd6e5 0%,#e3d9ff 45%,#c9f1ff 100%);padding:18px max(4vw,16px) 14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,3.6vw,40px);line-height:1.15;font-weight:800;color:#4b2bbf}
+.sub{margin:4px 0 2px;color:#5a4a86;font-size:17px}
+.who{display:inline-block;background:rgba(255,255,255,.75);color:#6b3fe0;font-weight:800;font-size:16px;border-radius:999px;padding:3px 14px}
+.lnk{display:inline-flex;align-items:center;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 14px;font-weight:800;font-size:16px;text-decoration:none;min-height:44px}
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.dots .part{font-weight:800;font-size:14px;color:#6b3fe0;background:rgba(255,255,255,.75);border-radius:999px;padding:3px 10px}
+.dots button{width:46px;height:46px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font:800 19px Tajawal,sans-serif;cursor:pointer}
+.dots button.cur{background:var(--green);color:#fff}
+.dots button.done{border-color:var(--ok);background:#dcfaef;color:#0b7a59}
+main{padding:22px max(4vw,16px) 40px;max-width:1300px;margin:auto}
+.q{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:820px){.q{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;width:100%;aspect-ratio:1/1;max-height:76vh;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;direction:ltr;box-shadow:0 8px 24px rgba(124,77,255,.12)}
+.fig.wide{aspect-ratio:4/3}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{display:inline-block;background:#fff0f6;color:#d6336c;font-weight:800;border-radius:999px;padding:3px 14px;font-size:16px;margin-bottom:6px}
+.qt{font-size:clamp(21px,2.4vw,26px);font-weight:800;margin:0 0 10px;line-height:1.4}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(124,77,255,.08)}
+.eq{font-size:clamp(25px,3vw,33px);font-weight:800;line-height:1.35}
+.b{color:var(--blue)}.r{color:var(--red)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.66em;line-height:1.15;margin:0 3px}.fr span:first-child{border-bottom:2px solid currentColor}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:10px 16px;font:800 18px Tajawal,sans-serif;cursor:pointer;min-height:48px}
+.btn.solid{background:var(--green);color:#fff}
+.btn.on{background:var(--green);color:#fff}
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:var(--red);border-color:var(--red);color:#fff}
+.btn[disabled]{opacity:.4}
+.btn:focus-visible,.dots button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ans3 .btn{font-size:17px;padding:10px 6px;line-height:1.3}
+.steps{margin:10px 0 0;padding:0;list-style:none}
+.steps li{background:#f6f2ff;border-inline-start:5px solid var(--sun);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:19px}
+.pair{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:26px;font-weight:800;margin:6px 0 10px}
+.step{display:inline-flex;align-items:center;gap:6px;background:#f6f2ff;border-radius:14px;padding:4px}
+.step button{width:46px;height:46px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 24px Tajawal,sans-serif;cursor:pointer}
+.step output{min-width:58px;text-align:center;font-size:28px}
+.msg{font-size:21px;font-weight:800;min-height:1.5em;margin:6px 0}
+.ok{color:var(--ok)}.no{color:var(--red)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:19px;cursor:pointer}
+label.chk input{width:26px;height:26px;accent-color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>ورقة عمل: حل نظام من معادلتين بيانيًا</h1>
+      <p class="sub">الصف الثالث متوسط · الدرس ٥-١ · نحلّها معًا</p>
+      <span class="who">المعلمة: لطفيه الطلحي · متوسطة السيل الصغير</span>
+    </div>
+    <a class="lnk" href="index.html">← المختبر</a>
+  </div>
+  <nav class="dots" id="dots"></nav>
+</header>
+<main>
+  <section class="q">
+    <div class="fig" id="figBox"><canvas id="cv"></canvas></div>
+    <div id="work"></div>
+  </section>
+  <div class="nav">
+    <button class="btn" id="prev">→ السؤال السابق</button>
+    <button class="btn solid" id="next">السؤال التالي ←</button>
+  </div>
+</main>
+<script>
+{
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>{let s=String(Math.round(n*100)/100);return s.replace('-','−').replace('.','٫').replace(/\d/g,d=>AR[d])};
+const $=id=>document.getElementById(id);
+const PAL={'--grid':'#c9c2e8','--gridM':'#c9c2e8','--axis':'#2d2350','--bg':'#ffffff'};const css=v=>PAL[v];
+const pt=(x,y)=>'('+ar(x)+'، '+ar(y)+')';
+const BLUE='#1d6fd1',RED='#f0436a',GREEN='#12b886';
+function graph(cv,g){
+  const W=cv.clientWidth,H=cv.clientHeight,d=window.devicePixelRatio||1;
+  cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='rtl';
+  const p=g.pad||{l:12,r:12,t:12,b:12};
+  const X=x=>p.l+(x-g.x0)/(g.x1-g.x0)*(W-p.l-p.r), Y=y=>H-p.b-(y-g.y0)/(g.y1-g.y0)*(H-p.t-p.b);
+  g.X=X;g.Y=Y;g.inv=(px,py)=>[g.x0+(px-p.l)/(W-p.l-p.r)*(g.x1-g.x0),g.y0+(H-p.b-py)/(H-p.t-p.b)*(g.y1-g.y0)];
+  c.clearRect(0,0,W,H);const gm=css('--grid'),gM=css('--gridM');
+  const gl=(i,f)=>{const maj=Math.round(i)%5===0;c.strokeStyle=maj?gM:gm;c.lineWidth=1.3;c.beginPath();f();c.stroke()};
+  for(let x=Math.ceil(g.x0/g.xs)*g.xs;x<=g.x1;x+=g.xs)gl(x/g.xs,()=>{c.moveTo(X(x),Y(g.y0));c.lineTo(X(x),Y(g.y1))});
+  for(let y=Math.ceil(g.y0/g.ys)*g.ys;y<=g.y1;y+=g.ys)gl(y/g.ys,()=>{c.moveTo(X(g.x0),Y(y));c.lineTo(X(g.x1),Y(y))});
+  const ax=css('--axis');c.strokeStyle=ax;c.fillStyle=ax;c.lineWidth=3;
+  const ox=Math.min(Math.max(0,g.x0),g.x1),oy=Math.min(Math.max(0,g.y0),g.y1);
+  c.beginPath();c.moveTo(X(g.x0),Y(oy));c.lineTo(X(g.x1),Y(oy));c.moveTo(X(ox),Y(g.y0));c.lineTo(X(ox),Y(g.y1));c.stroke();
+  const small=W<420;c.font='bold '+(small?10:(g.center?13:15))+'px Tajawal,sans-serif';c.textAlign='center';c.textBaseline='top';
+  const lstep=g.lab||g.xs*(small?2:1);
+  for(let x=Math.ceil(g.x0/lstep)*lstep;x<=g.x1;x+=lstep){if(x===0&&g.center)continue;c.fillText(ar(x),X(x),Math.min(Y(oy)+4,H-16))}
+  c.textAlign='right';c.textBaseline='middle';
+  const ylstep=g.ylab||g.ys*(small?2:1);
+  for(let y=Math.ceil(g.y0/ylstep)*ylstep;y<=g.y1;y+=ylstep){if(y===0&&g.center)continue;c.fillText(ar(y),Math.max(X(ox)-5,p.l-5>20?p.l-5:28),Y(y))}
+  c.font='bold 18px Tajawal,sans-serif';c.textAlign='center';
+  c.fillText('س',X(g.x1)-10,Y(oy)-14);c.fillText('ص',X(ox)+14,Y(g.y1)+12);
+  if(g.center){c.font='bold 14px Tajawal,sans-serif';c.fillText('م',X(0)-10,Y(0)+12)}
+  for(const L of g.lines||[]){c.save();c.strokeStyle=L.color;c.lineWidth=L.w||4;c.setLineDash(L.dash||[]);c.lineCap='round';
+    const xa=L.from??g.x0,xb=L.to??g.x1;c.beginPath();c.moveTo(X(xa),Y(L.m*xa+L.b));c.lineTo(X(xb),Y(L.m*xb+L.b));c.stroke();c.restore()}
+  for(const S of g.stairs||[]){c.save();c.strokeStyle=S.color;c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();
+    c.moveTo(X(S.x),Y(S.y));c.lineTo(X(S.x+S.run),Y(S.y));c.lineTo(X(S.x+S.run),Y(S.y+S.rise));c.stroke();c.setLineDash([]);
+    const ex=X(S.x+S.run),ey=Y(S.y+S.rise),sg=Math.sign(ey-Y(S.y));
+    if(sg){c.fillStyle=S.color;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-8,ey-12*sg);c.lineTo(ex+8,ey-12*sg);c.closePath();c.fill()}c.restore()}
+  for(const P of g.pts||[]){c.beginPath();c.arc(X(P.x),Y(P.y),P.r||9,0,7);c.fillStyle=P.color;c.fill();c.lineWidth=3;c.strokeStyle=css('--bg');c.stroke();
+    if(P.label){c.font='bold 17px Tajawal,sans-serif';c.textAlign='center';const w=c.measureText(P.label).width+14,lx=Math.min(Math.max(X(P.x),w/2+4),W-w/2-4),ly=Y(P.y)-26<14?Y(P.y)+28:Y(P.y)-26;
+      c.fillStyle=css('--bg');c.fillRect(lx-w/2,ly-12,w,24);c.fillStyle=P.color;c.textBaseline='middle';c.fillText(P.label,lx,ly)}}
+  return g;
+}
+
+const L={x0:-10,x1:10,y0:-10,y1:10,xs:1,ys:1,lab:1,ylab:1,center:true};
+const mv=E=>E.m[0]/E.m[1];
+const rhs=E=>{const[n,d]=E.m,a=Math.abs(n);const coef=d===1?(a===1?'':ar(a)):'<span class="fr"><span>'+ar(a)+'</span><span>'+ar(d)+'</span></span>';
+  return (n<0?'−':'')+coef+'س'+(E.b>0?' + '+ar(E.b):E.b<0?' − '+ar(-E.b):'')};
+const eqH=E=>'ص = '+rhs(E);
+const slopeH=E=>E.m[1]===1?ar(E.m[0]):(E.m[0]<0?'−':'')+'<span class="fr"><span>'+ar(Math.abs(E.m[0]))+'</span><span>'+ar(E.m[1])+'</span></span>';
+const KIND={'1':'حل واحد · متسق ومستقل','0':'لا يوجد حل · غير متسق','inf':'عدد لا نهائي · متسق وغير مستقل'};
+const kindOf=(A,B)=>mv(A)!==mv(B)?'1':A.b!==B.b?'0':'inf';
+
+/* QUESTIONS (على نمط تحقق من فهمك) */
+const Q=[
+ {p:1,e:[{m:[3,1],b:-2},{m:[-1,1],b:2}]},
+ {p:1,e:[{m:[-2,1],b:4},{m:[-2,1],b:-1}]},
+ {p:1,e:[{m:[1,1],b:3},{m:[1,1],b:3,o:'٢ص = ٢س + ٦'}]},
+ {p:1,e:[{m:[-1,1],b:4},{m:[2,1],b:-5}]},
+ {p:2,e:[{m:[2,1],b:-1},{m:[-1,1],b:5}]},
+ {p:2,e:[{m:[-1,1],b:4,o:'س + ص = ٤'},{m:[1,1],b:-2}]},
+ {p:2,e:[{m:[2,1],b:3},{m:[2,1],b:-1,o:'٤س − ٢ص = ٢'}]},
+ {p:2,e:[{m:[1,2],b:1},{m:[-1,1],b:4}]},
+ {p:3,story:'تدّخر ريم وجود لشراء هدية. مع ريم ٢٠ ريالًا وتدّخر ٦ ريالات كل أسبوع، ومع جود ٣٢ ريالًا وتدّخر ٤ ريالات كل أسبوع. بعد كم أسبوع يصبح معهما المبلغ نفسه؟',
+  names:['ريم','جود'],e:[{m:[6,1],b:20},{m:[4,1],b:32}],xl:'عدد الأسابيع',unit:'أسابيع',xmax:10,ymax:100,ys:10},
+ {p:3,story:'مقهى (أ) يطلب ١٠ ريالات لبطاقة العضوية، وسعر الكوب فيه ٨ ريالات. مقهى (ب) بلا بطاقة، وسعر الكوب ١٠ ريالات. بعد كم كوبًا تتساوى التكلفة في المقهيين؟',
+  names:['مقهى أ','مقهى ب'],e:[{m:[8,1],b:10},{m:[10,1],b:0}],xl:'عدد الأكواب',unit:'أكواب',xmax:10,ymax:100,ys:10}
+];
+const PART={1:'التصنيف (مثل تحقق ١)',2:'التمثيل البياني والحل (مثل تحقق ٢)',3:'من واقع الحياة (مثل تحقق ٣)'};
+let i=0;const S=Q.map(()=>({show:[],ans:null,v:[0,0],done:false}));
+
+function dots(){
+  let h='',lp=0;Q.forEach((q,j)=>{if(q.p!==lp){h+='<span class="part">'+['','التصنيف','الرسم والحل','واقع الحياة'][q.p]+'</span>';lp=q.p}
+    h+='<button class="'+(j===i?'cur':S[j].done?'done':'')+'" data-j="'+j+'" aria-label="السؤال '+(j+1)+'">'+ar(j+1)+'</button>'});
+  $('dots').innerHTML=h;$('dots').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(+b.dataset.j));
+}
+function eqLine(E,k){return '<div class="eq '+k+'">'+(E.o||eqH(E))+'</div>'}
+function draw(){
+  const q=Q[i],s=S[i],cv=$('cv');$('figBox').className='fig'+(q.p===3?' wide':'');
+  if(q.p===3){
+    const lines=[],pts=[];if(s.show.includes('g')){q.e.forEach((E,k)=>lines.push({m:mv(E),b:E.b,color:k?RED:BLUE,from:0,to:q.xmax}))}
+    if(s.show.includes('sol')){const x=(q.e[1].b-q.e[0].b)/(mv(q.e[0])-mv(q.e[1])),y=mv(q.e[0])*x+q.e[0].b;pts.push({x,y,color:GREEN,r:10,label:pt(x,y)})}
+    graph(cv,{x0:0,x1:q.xmax,y0:0,y1:q.ymax,xs:1,ys:q.ys,lab:1,ylab:q.ys,pad:{l:46,r:16,t:16,b:30},lines,pts});return;
+  }
+  const lines=[],pts=[],stairs=[];
+  q.e.forEach((E,k)=>{const col=k?RED:BLUE,m=mv(E);
+    if(q.p===1||s.show.includes('L'+k)){lines.push({m,b:E.b,color:col,dash:(k&&kindOf(...q.e)==='inf')?[14,12]:[]})}
+    if(q.p===2&&s.show.includes('L'+k)){pts.push({x:0,y:E.b,color:col,r:8});stairs.push({x:0,y:E.b,run:E.m[1],rise:E.m[0],color:col});pts.push({x:E.m[1],y:E.b+E.m[0],color:col,r:8})}
+  });
+  if(s.show.includes('sol')&&kindOf(...q.e)==='1'){const[A,B]=q.e,x=(B.b-A.b)/(mv(A)-mv(B)),y=mv(A)*x+A.b;pts.push({x,y,color:GREEN,r:11,label:pt(x,y)})}
+  graph(cv,{...L,lines,pts,stairs});
+}
+function sub(E,x,y){return ar(y)+' = '+(E.m[1]===1?ar(E.m[0]):'('+ar(E.m[0])+' ÷ '+ar(E.m[1])+')')+' × ('+ar(x)+')'+(E.b>=0?' + '+ar(E.b):' − '+ar(-E.b))+' ✓'}
+function work(){
+  const q=Q[i],s=S[i];let h='<span class="tag">السؤال '+ar(i+1)+' · '+PART[q.p]+'</span>';
+  if(q.p===1){
+    h+='<p class="qt">استعملي التمثيل البياني لتحددي: هل النظام متسق أم غير متسق، ومستقل أم غير مستقل؟</p><div class="card">'+eqLine(q.e[0],'b')+eqLine(q.e[1],'r')+'</div>';
+    const right=kindOf(...q.e);
+    h+='<div class="ans3">'+['1','0','inf'].map(k=>{let c='btn';if(s.ans===k)c+=k===right?' good':' bad';else if(s.ans&&k===right)c+=' good';return '<button class="'+c+'" data-k="'+k+'">'+KIND[k].replace(' · ','<br>')+'</button>'}).join('')+'</div>';
+    if(s.ans){const[A,B]=q.e;h+='<ul class="steps"><li>'+(s.ans===right?'✓ إجابة صحيحة':'✗ الإجابة الصحيحة: '+KIND[right])+'</li>'+(A.o||B.o?'<li>حوّلي: '+(B.o?B.o+' ← '+eqH(B):'')+'</li>':'')+'<li>الميلان: '+slopeH(A)+' و '+slopeH(B)+' · المقطعان: '+ar(A.b)+' و '+ar(B.b)+'</li></ul>'}
+  }
+  if(q.p===2){
+    h+='<p class="qt">مثّلي النظام بيانيًا، وأوجدي عدد حلوله، وإذا كان له حل واحد فاكتبيه.</p><div class="card">'+eqLine(q.e[0],'b')+eqLine(q.e[1],'r')+'</div>';
+    h+='<div class="row">'+q.e.map((E,k)=>'<button class="btn'+(s.show.includes('L'+k)?' on':'')+'" data-s="L'+k+'">ارسمي '+(k?'الثانية':'الأولى')+'</button>').join('')+'</div>';
+    const st=[];q.e.forEach((E,k)=>{if(s.show.includes('L'+k)){const nm=k?'الثانية':'الأولى',c=k?'r':'b';
+      st.push('<li><b class="'+c+'">'+nm+':</b> '+(E.o?E.o+' ← ':'')+eqH(E)+'<br>المقطع الصادي '+pt(0,E.b)+'، ثم الميل '+slopeH(E)+': '+ar(E.m[1])+' لليمين و'+ar(Math.abs(E.m[0]))+(E.m[0]>0?' لأعلى':' لأسفل')+' ← '+pt(E.m[1],E.b+E.m[0])+'</li>')}});
+    h+='<ul class="steps">'+st.join('')+'</ul>';
+    h+='<div class="card"><b>إجابة الصف:</b><div class="pair"><span>(</span>'+stp(0)+'<span>،</span>'+stp(1)+'<span>)</span></div><label class="chk"><input type="checkbox" id="none" '+(s.none?'checked':'')+'> لا يوجد حل</label>'+
+      '<div class="row" style="margin-top:10px"><button class="btn solid" id="chk">تحقّقي</button></div><div class="msg" id="msg"></div></div>';
+  }
+  if(q.p===3){
+    h+='<p class="qt">'+q.story+'</p>';
+    h+='<div class="row"><button class="btn'+(s.show.includes('e')?' on':'')+'" data-s="e">اكتبي المعادلتين</button><button class="btn'+(s.show.includes('g')?' on':'')+'" data-s="g">مثّليهما بيانيًا</button></div>';
+    if(s.show.includes('e'))h+='<div class="card" style="margin-top:10px">لتكن س = '+q.xl+'، ص = المبلغ الكلي<div class="eq b">'+q.names[0]+': '+eqH(q.e[0])+'</div><div class="eq r">'+q.names[1]+': '+eqH(q.e[1])+'</div></div>';
+    h+='<div class="card" style="margin-top:10px"><b>إجابة الصف: '+q.xl+'</b><div class="pair">'+stp(0)+'<span>'+q.unit+'</span></div><div class="row"><button class="btn solid" id="chk">تحقّقي</button></div><div class="msg" id="msg"></div></div>';
+  }
+  $('work').innerHTML=h;
+  $('work').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{s.ans=b.dataset.k;s.done=true;work();dots()});
+  $('work').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;s.show.includes(k)?s.show=s.show.filter(x=>x!==k):s.show.push(k);work();draw()});
+  $('work').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[j,d]=b.dataset.d.split(',').map(Number);const lo=q.p===3?0:-10,hi=q.p===3?q.xmax:10;s.v[j]=Math.max(lo,Math.min(hi,s.v[j]+d));b.parentNode.querySelector('output').textContent=ar(s.v[j])});
+  const nb=$('none');if(nb)nb.onchange=()=>{s.none=nb.checked};
+  const cb=$('chk');if(cb)cb.onclick=check;
+  if(s.msg){$('msg').className='msg '+s.msg[0];$('msg').innerHTML=s.msg[1]}
+  $('prev').disabled=i===0;$('next').disabled=i===Q.length-1;
+}
+const stp=j=>'<span class="step"><button data-d="'+j+',1" aria-label="زيادة">+</button><output>'+ar(S[i].v[j])+'</output><button data-d="'+j+',-1" aria-label="نقص">−</button></span>';
+function check(){
+  const q=Q[i],s=S[i],[A,B]=q.e,k=kindOf(A,B);let ok,txt;
+  if(q.p===2){
+    if(k==='1'){const x=(B.b-A.b)/(mv(A)-mv(B)),y=mv(A)*x+A.b;ok=!s.none&&s.v[0]===x&&s.v[1]===y;
+      txt=ok?'✓ صحيح! الحل '+pt(x,y)+'<ul class="steps"><li class="b">'+sub(A,x,y)+'</li><li class="r">'+sub(B,x,y)+'</li></ul>':'✗ ليس بعد. انظري أين يتقاطع المستقيمان، أو ارسميهما أولًا'}
+    else{ok=s.none;txt=ok?'✓ صحيح! المستقيمان متوازيان (الميل نفسه '+slopeH(A)+' والمقطعان مختلفان)، فلا يوجد حل':'✗ ارسمي المستقيمين وانظري: هل يتقاطعان أصلًا؟'}
+  }else{const x=(B.b-A.b)/(mv(A)-mv(B)),y=mv(A)*x+A.b;ok=s.v[0]===x;
+    txt=ok?'✓ صحيح! بعد '+ar(x)+' '+q.unit+' تتساوى القيمتان: '+ar(y)+' ريالًا':'✗ ليس بعد. مثّلي المعادلتين وابحثي عن نقطة التقاطع';}
+  if(ok){s.done=true;if(!s.show.includes('sol'))s.show.push('sol');if(q.p===3&&!s.show.includes('g'))s.show.push('g')}
+  s.msg=[ok?'ok':'no',txt];work();draw();dots();
+}
+function go(j){i=j;dots();work();draw();window.scrollTo({top:0,behavior:'smooth'})}
+$('prev').onclick=()=>i>0&&go(i-1);$('next').onclick=()=>i<Q.length-1&&go(i+1);
+const ro=new ResizeObserver(draw);ro.observe($('cv'));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&i<Q.length-1)go(i+1);if(e.key==='ArrowRight'&&i>0)go(i-1)});
+go(0);
+}
+</script>
+</body>
+</html>
