@@ -21,6 +21,7 @@ h1{margin:0;font-size:clamp(26px,3.6vw,40px);line-height:1.15;font-weight:800;co
 .sub{margin:4px 0 2px;color:#5a4a86;font-size:17px}
 .who{display:inline-block;background:rgba(255,255,255,.75);color:#6b3fe0;font-weight:800;font-size:16px;border-radius:999px;padding:3px 14px}
 .lnk{display:inline-flex;align-items:center;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 14px;font-weight:800;font-size:16px;text-decoration:none;min-height:44px}
+.sessions .btn{font-size:19px}
 .dots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .dots .part{font-weight:800;font-size:14px;color:#6b3fe0;background:rgba(255,255,255,.75);border-radius:999px;padding:3px 10px}
 .dots button{width:46px;height:46px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font:800 19px Tajawal,sans-serif;cursor:pointer}
@@ -70,6 +71,10 @@ label.chk input{width:26px;height:26px;accent-color:var(--green)}
       <span class="who">المعلمة: لطفيه الطلحي · متوسطة السيل الصغير</span>
     </div>
     <a class="lnk" href="index.html">← المختبر</a>
+  </div>
+  <div class="row sessions" style="margin-top:12px">
+    <button class="btn on" data-ss="1">الحصة الأولى · التصنيف</button>
+    <button class="btn" data-ss="2">الحصة الثانية · الرسم والحل</button>
   </div>
   <nav class="dots" id="dots"></nav>
 </header>
@@ -158,11 +163,15 @@ const Q=[
   names:['مقهى أ','مقهى ب'],e:[{m:[8,1],b:10},{m:[10,1],b:0}],xl:'عدد الأكواب',unit:'أكواب',xmax:10,ymax:100,ys:10}
 ];
 const PART={1:'التصنيف (مثل تحقق ١)',2:'التمثيل البياني والحل (مثل تحقق ٢)',3:'من واقع الحياة (مثل تحقق ٣)'};
+Q.forEach((q,j)=>{if(q.book)q.n=j+1;q.s=q.p===1?1:2});
+Q.sort((a,b)=>a.s-b.s);
+let sess=1;const inS=()=>Q.map((q,j)=>j).filter(j=>Q[j].s===sess);
 let i=0;const S=Q.map(()=>({show:[],ans:null,v:[0,0],done:false}));
 
 function dots(){
-  let h='',lp='';Q.forEach((q,j)=>{const g=q.book?'تأكد · مثال '+ar(q.p):['','تدريب: التصنيف','تدريب: الرسم والحل','واقع الحياة'][q.p];if(g!==lp){h+='<span class="part">'+g+'</span>';lp=g}
-    h+='<button class="'+(j===i?'cur':S[j].done?'done':'')+'" data-j="'+j+'" aria-label="السؤال '+(j+1)+'">'+ar(j+1)+'</button>'});
+  document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',+b.dataset.ss===sess));
+  let h='',lp='';inS().forEach((j,pos)=>{const q=Q[j];const g=q.book?'تأكد · مثال '+ar(q.p):['','تدريب: التصنيف','تدريب: الرسم والحل','واقع الحياة'][q.p];if(g!==lp){h+='<span class="part">'+g+'</span>';lp=g}
+    h+='<button class="'+(j===i?'cur':S[j].done?'done':'')+'" data-j="'+j+'" aria-label="السؤال '+(pos+1)+'">'+ar(pos+1)+'</button>'});
   $('dots').innerHTML=h;$('dots').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(+b.dataset.j));
 }
 function eqLine(E,k){return '<div class="eq '+k+'"'+(E.c?' style="color:'+E.c+'"':'')+'>'+(E.o||eqH(E))+'</div>'}
@@ -184,7 +193,7 @@ function draw(){
 }
 function sub(E,x,y){return ar(y)+' = '+(E.m[1]===1?ar(E.m[0]):'('+ar(E.m[0])+' ÷ '+ar(E.m[1])+')')+' × ('+ar(x)+')'+(E.b>=0?' + '+ar(E.b):' − '+ar(-E.b))+' ✓'}
 function work(){
-  const q=Q[i],s=S[i];let h='<span class="tag">السؤال '+ar(i+1)+' · '+(q.book?'تأكد · مثال '+ar(q.p):'تدريب إضافي · '+PART[q.p])+'</span>';
+  const q=Q[i],s=S[i];let h='<span class="tag">'+(sess===1?'الحصة الأولى':'الحصة الثانية')+' · السؤال '+ar(inS().indexOf(i)+1)+' · '+(q.book?'تأكد · سؤال '+ar(q.n)+' من الكتاب':'تدريب إضافي · '+PART[q.p])+'</span>';
   if(q.p===1){
     h+='<p class="qt">استعملي التمثيل البياني لتحددي: هل النظام متسق أم غير متسق، ومستقل أم غير مستقل؟</p><div class="card">'+eqLine(q.e[0],'b')+eqLine(q.e[1],'r')+'</div>';
     const right=kindOf(...q.e);
@@ -213,7 +222,7 @@ function work(){
   const nb=$('none');if(nb)nb.onchange=()=>{s.none=nb.checked};
   const cb=$('chk');if(cb)cb.onclick=check;
   if(s.msg){$('msg').className='msg '+s.msg[0];$('msg').innerHTML=s.msg[1]}
-  $('prev').disabled=i===0;$('next').disabled=i===Q.length-1;
+  {const L2=inS();$('prev').disabled=i===L2[0];$('next').disabled=i===L2[L2.length-1];}
 }
 const stp=j=>'<span class="step"><button data-d="'+j+',1" aria-label="زيادة">+</button><output>'+ar(S[i].v[j])+'</output><button data-d="'+j+',-1" aria-label="نقص">−</button></span>';
 function check(){
@@ -228,9 +237,11 @@ function check(){
   s.msg=[ok?'ok':'no',txt];work();draw();dots();
 }
 function go(j){i=j;dots();work();draw();window.scrollTo({top:0,behavior:'smooth'})}
-$('prev').onclick=()=>i>0&&go(i-1);$('next').onclick=()=>i<Q.length-1&&go(i+1);
+const step=d=>{const L2=inS(),k=L2.indexOf(i)+d;if(k>=0&&k<L2.length)go(L2[k])};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{sess=+b.dataset.ss;go(inS()[0])});
 const ro=new ResizeObserver(draw);ro.observe($('cv'));
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&i<Q.length-1)go(i+1);if(e.key==='ArrowRight'&&i>0)go(i-1)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
 go(0);
 }
 </script>
