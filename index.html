@@ -361,7 +361,7 @@ $('hitGo').addEventListener('click',()=>{
 $('hitNext').onclick=hitNew;draws.hit=hit;watch($('cvHit'),hit);
 
 /* 4 RACE */
-let names=['سارة','نورة'],t=null,anim=null;
+let names=['سارة','نورة'],t=null,anim=null,revealed=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function race(){
   const a1=+$('a1').value,r1=+$('r1').value,a2=+$('a2').value,r2=+$('r2').value;
@@ -370,26 +370,27 @@ function race(){
   let xi=null;if(r1!==r2)xi=(a2-a1)/(r1-r2);
   const xmax=Math.min(60,Math.max(20,xi>0?Math.ceil(xi+4):20));
   const ytop=Math.max(a1+r1*xmax,a2+r2*xmax,20),ys=[10,20,25,50,100,200].find(s=>ytop/s<=8)||200,y1=Math.ceil(ytop/ys)*ys;
-  const xs=xmax>30?5:2,tt=t??xmax,pts=[];
+  const xs=xmax>30?5:2,tt=t??(revealed?xmax:0),pts=[];
   if(xi!==null&&xi>=0&&tt>=xi)pts.push({x:xi,y:a1+r1*xi,color:GREEN,r:10,label:'يتساويان'});
-  if(t!==null){pts.push({x:tt,y:a1+r1*tt,color:BLUE,r:8},{x:tt,y:a2+r2*tt,color:RED,r:8})}
+  if(t!==null||!revealed){pts.push({x:tt,y:a1+r1*tt,color:BLUE,r:8},{x:tt,y:a2+r2*tt,color:RED,r:8})}
   graph($('cvRace'),{x0:0,x1:xmax,y0:0,y1:y1,xs,ys,lab:xs,ylab:ys,pad:{l:46,r:16,t:16,b:30},
     lines:[{m:r1,b:a1,color:BLUE,from:0,to:tt},{m:r2,b:a2,color:RED,from:0,to:tt,dash:(r1===r2&&a1===a2)?[14,12]:[]}],pts});
   $('raceWeek').textContent='الأسبوع: '+ar(Math.floor(tt));
   $('amt1').textContent=ar(Math.round(a1+r1*Math.floor(tt)))+' ريال';$('amt2').textContent=ar(Math.round(a2+r2*Math.floor(tt)))+' ريال';
   const k=kind(r1,a1,r2,a2),el=$('raceV');
-  if(k==='1'&&xi>=0)setV(el,'1','<br>يتساوى المبلغ بعد '+ar(xi)+' أسبوع، ويكون '+ar(a1+r1*xi)+' ريالًا');
+  if(!revealed){el.className='verdict vq';el.innerHTML=t===null?'توقّعي أولًا!<small>من ستسبق؟ وفي أي أسبوع يتساوى المبلغ؟ فكّري ثم اضغطي «ابدئي السباق»</small>':'السباق جارٍ…<small>راقبي المستقيمين: أين يلتقيان؟</small>'}
+  else if(k==='1'&&xi>=0)setV(el,'1','<br>يتساوى المبلغ بعد '+ar(xi)+' أسبوع، ويكون '+ar(a1+r1*xi)+' ريالًا');
   else if(k==='1'){el.className='verdict v0';el.innerHTML='لن يتساويا بعد الآن<small>المستقيمان تقاطعا قبل البداية (عند أسبوع سالب)، فالحل لا يناسب الموقف</small>'}
   else setV(el,k,k==='0'?'<br>ادخار أسبوعي متساوٍ وبداية مختلفة، فلن تلحق إحداهما بالأخرى أبدًا':'<br>تبدآن بالمبلغ نفسه وتدخران المبلغ نفسه، فهما متساويتان دائمًا');
   race.xmax=xmax;
 }
 ['a1','r1','a2','r2'].forEach(i=>$(i).oninput=()=>{stop();race()});
-function stop(){if(anim)cancelAnimationFrame(anim);anim=null;t=null;$('play').textContent='▶ ابدئي السباق'}
+function stop(){if(anim)cancelAnimationFrame(anim);anim=null;t=null;revealed=false;$('play').textContent='▶ ابدئي السباق'}
 $('play').onclick=()=>{
   if(anim){stop();race();return}
-  if(reduce){t=null;race();return}
+  if(reduce){t=null;revealed=true;race();return}
   const start=performance.now(),dur=5000;$('play').textContent='■ إيقاف';
-  const step=now=>{t=Math.min(1,(now-start)/dur)*race.xmax;race();if(t<race.xmax)anim=requestAnimationFrame(step);else{anim=null;t=null;race();$('play').textContent='↻ أعيدي السباق'}};
+  const step=now=>{t=Math.min(1,(now-start)/dur)*race.xmax;race();if(t<race.xmax)anim=requestAnimationFrame(step);else{anim=null;t=null;revealed=true;race();$('play').textContent='↻ أعيدي السباق'}};
   t=0;anim=requestAnimationFrame(step);
 };
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const v=b.dataset.r.split(',');names=[v[0],v[1]];['a1','r1','a2','r2'].forEach((i,j)=>$(i).value=v[j+2]);stop();race()});
