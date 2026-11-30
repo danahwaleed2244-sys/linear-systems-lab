@@ -593,6 +593,9 @@ function chRender(){const box=$('chT');if(!box)return;const q=CHB[TR.qi];let h='
       h+='<div class="card"><div style="font-size:22px;font-weight:800">'+q.q+'</div>'+q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('')+'</div>';
       const c=counts(),tot=c.reduce((a,b)=>a+b,0);
       h+=q.o.map((t,k)=>{const pc=tot?Math.round(c[k]*100/tot):0,rv=TR.s==='r';return '<div class="opt'+(rv&&k===q.a?' right':'')+'"><div class="bar" style="width:'+(rv?pc:0)+'%"></div><span class="let">'+LET[k]+'</span><span class="txt">'+t+(rv&&tot?' <small style="color:#6b3fe0">'+ar(pc)+'٪</small>':'')+'</span><output style="font-weight:800;font-size:22px">'+(rv?ar(c[k]):'')+'</output></div>'}).join('');
+      {const ord=TR.players.filter(p=>(p.ans||{})[TR.qid]).map(p=>({n:p.n,a:p.ans[TR.qid]})).sort((x,y)=>x.a.ms-y.a.ms);
+       h+='<div class="card"><b>ترتيب من أجابت ('+ar(ord.length)+' من '+ar(TR.players.length)+')</b>'+(ord.length?'<ol class="lb">'+ord.map((x,j)=>'<li><span>'+ar(j+1)+'. '+esc(x.n)+(TR.s==='r'?(x.a.k===q.a?' ✓':' ✗'):'')+'</span><span>'+ar(Math.round(x.a.ms/100)/10)+' ث</span></li>').join('')+'</ol>':'<p>لم تجب أي طالبة بعد…</p>')+
+       (TR.s==='q'&&TR.players.length>ord.length?'<div class="hint">لم تجب بعد: '+TR.players.filter(p=>!(p.ans||{})[TR.qid]).map(p=>esc(p.n)).join('، ')+'</div>':'')+'</div>';}
       if(TR.s==='q')h+='<div class="row" style="margin:10px 0"><button class="btn solid" id="chRev">أظهري الإجابة</button><button class="btn" id="chGr">'+(TR.showG?'إخفاء الرسم':'أظهري الرسم')+'</button></div>';
       else h+='<div class="msg ok">✓ ('+LET[q.a]+') '+q.o[q.a]+'</div><p style="font-size:18px;margin-top:0">'+q.x+'</p>';
     }
