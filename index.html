@@ -72,6 +72,31 @@ input[type=range]{width:100%;height:36px;accent-color:var(--green);direction:ltr
 .vt th,.vt td{border:2px solid currentColor;padding:4px 12px;text-align:center;min-width:44px}
 .prog{font-weight:800;color:var(--green);margin-bottom:6px}
 .btn.on{background:var(--green);color:#fff}
+
+.chcode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(120deg,#7c4dff,#b05cff);color:#fff;border-radius:18px;padding:12px 18px;margin-bottom:14px}
+.chcode b{font-size:clamp(34px,5vw,54px);line-height:1;letter-spacing:2px}
+.chcode span{font-size:18px;font-weight:800}
+.timer{font-size:clamp(30px,4vw,44px);font-weight:800;min-width:110px;text-align:center;background:#fff;color:#4b2bbf;border-radius:14px;padding:2px 12px}
+.timer.end{color:#f0436a}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.picks button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--green);font:800 17px Tajawal,sans-serif;cursor:pointer}
+.picks button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px;position:relative;overflow:hidden}
+.opt .bar{position:absolute;inset:0 0 0 auto;background:#efe9ff;z-index:0;transition:width .3s}
+.opt>*:not(.bar){position:relative;z-index:1}
+.opt .let{width:40px;height:40px;border-radius:50%;background:#f3efff;color:#4b2bbf;font-weight:800;font-size:20px;display:grid;place-items:center}
+.opt .txt{font-size:clamp(19px,2.2vw,24px);font-weight:800}
+.opt.right{border-color:var(--ok)}.opt.right .bar{background:#c3f5df}.opt.right .let{background:var(--ok);color:#fff}
+.tally{display:flex;align-items:center;gap:6px}
+.tally button{width:40px;height:40px;border-radius:10px;border:0;background:var(--green);color:#fff;font:800 22px Tajawal,sans-serif;cursor:pointer}
+.tally output{min-width:46px;text-align:center;font-weight:800;font-size:22px}
+.codein{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.codein input{font:800 30px Tajawal,sans-serif;width:150px;text-align:center;border:3px solid var(--line);border-radius:14px;padding:6px;color:#4b2bbf}
+.sans{display:grid;gap:10px;margin:12px 0}
+.sans button{text-align:start;font-size:22px;padding:14px 16px}
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}.btn.bad{background:var(--red);border-color:var(--red);color:#fff}.sans .btn[disabled]{opacity:1}
+.pts{font-weight:800;color:var(--ok);font-size:20px}
+
 .hint{font-size:15px;opacity:.75;margin-top:6px}
 .hud{position:absolute;top:10px;left:10px;right:10px;z-index:2;direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:clamp(18px,2.4vw,26px);box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .hud .btn{min-height:44px;padding:6px 18px}
@@ -92,6 +117,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--green);direction:ltr
     <button role="tab" aria-selected="false" data-t="draw">٣ · ارسمي خطوة بخطوة</button>
     <button role="tab" aria-selected="false" data-t="hit">٤ · اصطادي نقطة التقاطع</button>
     <button role="tab" aria-selected="false" data-t="race">٥ · من واقع الحياة</button>
+    <button role="tab" aria-selected="false" data-t="ch">٦ · تحدي الصف</button>
   </nav>
 </header>
 <main>
@@ -207,6 +233,25 @@ input[type=range]{width:100%;height:36px;accent-color:var(--green);direction:ltr
         <button class="btn" data-r="ريم,هيا,10,4,30,4">لن تتساويا</button>
       </div>
       <div class="ask"><b>اسألي الطالبات قبل التشغيل:</b>من ستسبق في البداية؟ ومن ستفوز في النهاية؟ وفي أي أسبوع تتساويان؟</div>
+    </div>
+  </section>
+
+  <!-- CLASS CHALLENGE (teacher) -->
+  <section class="panel" id="ch">
+    <div class="fig"><canvas id="cvCh"></canvas></div>
+    <div>
+      <div class="chcode"><span>رمز التحدي</span><b id="chCode"></b><div class="timer" id="chTime">٠:٣٠</div></div>
+      <div class="picks" id="chPicks"></div>
+      <div class="card"><div class="qt" id="chQ" style="font-size:22px;font-weight:800;margin-bottom:6px"></div><div id="chEq"></div></div>
+      <div id="chOpts"></div>
+      <div class="row" style="margin:10px 0">
+        <button class="btn" data-sec="30">٣٠ ثانية</button><button class="btn" data-sec="60">دقيقة</button>
+        <button class="btn" id="chGr">أظهري الرسم</button>
+        <button class="btn solid" id="chRev">أظهري الإجابة</button>
+        <button class="btn" id="chZero">تصفير العدّ</button>
+      </div>
+      <div id="chExp" class="msg"></div>
+      <div class="ask"><b>طريقة التحدي:</b>تفتح الطالبات رابطهن، ويدخلن «تحدي الصف» ويكتبن الرمز ويجاوبن. بعد انتهاء الوقت اسألي: من اختارت (أ)؟ وسجّلي العدد بالزر +، ثم أظهري الإجابة.</div>
     </div>
   </section>
 </main>
@@ -476,7 +521,54 @@ $('dprev').onclick=()=>{if(D.i>0){D.i--;dDraw()}};
 $('dreset').onclick=()=>{D.i=0;dDraw()};
 draws.draw=dDraw;watch($('cvDraw'),dDraw);
 
-dSet();lab();clsNew();hitNew();race();
+
+/* ===== تحدي الصف ===== */
+const CHB=[
+ {code:17,q:'ما نوع هذا النظام؟',e:['ص = ٢س + ١','ص = ٢س − ٤'],o:['حل واحد · متسق ومستقل','لا يوجد حل · غير متسق','عدد لا نهائي · متسق وغير مستقل'],a:1,L:[[2,1],[2,-4]],x:'الميلان متساويان (٢) والمقطعان مختلفان، فالمستقيمان متوازيان.'},
+ {code:23,q:'ما حل هذا النظام؟',e:['ص = −س + ٣','ص = س − ١'],o:['(٢، ١)','(١، ٢)','(−٢، ١)','(٢، −١)'],a:0,L:[[-1,3],[1,-1]],P:[2,1],x:'نعوّض س = ٢: ص = −٢ + ٣ = ١، و ص = ٢ − ١ = ١ ✓'},
+ {code:31,q:'ما نوع هذا النظام؟',e:['٢ص = ٤س + ٦','ص = ٢س + ٣'],o:['حل واحد · متسق ومستقل','لا يوجد حل · غير متسق','عدد لا نهائي · متسق وغير مستقل'],a:2,L:[[2,3],[2,3]],x:'نقسم الأولى على ٢ فتصبح ص = ٢س + ٣، وهي نفس الثانية: المستقيمان منطبقان.'},
+ {code:42,q:'ما حل هذا النظام؟',e:['ص = ٣س','ص = −س + ٤'],o:['(٣، ١)','(١، ٣)','(−١، −٣)','(٢، ٦)'],a:1,L:[[3,0],[-1,4]],P:[1,3],x:'٣س = −س + ٤ ← ٤س = ٤ ← س = ١، ص = ٣ ✓'},
+ {code:58,q:'أيّ الأنظمة الآتية غير متسق؟',e:[],o:['ص = س + ٢ ، ص = س − ٢','ص = س + ٢ ، ص = −س + ٢','ص = ٢س ، ص = س','ص = س + ١ ، ٢ص = ٢س + ٢'],a:0,L:[[1,2],[1,-2]],x:'الميل نفسه (١) والمقطعان مختلفان (٢ و −٢)، فلا يوجد حل.'},
+ {code:64,q:'ما حل هذا النظام؟',e:['ص = ٤','ص = س + ١'],o:['(٤، ٣)','(٣، ٤)','(٠، ٤)','(٣، ١)'],a:1,L:[[0,4],[1,1]],P:[3,4],x:'ص = ٤ مستقيم أفقي، ونعوّض: ٤ = س + ١ ← س = ٣.'},
+ {code:75,q:'ما قيمة ب التي تجعل النظام متسقًا وغير مستقل؟',e:['ص = ٣س + ٢','ص = ٣س + ب'],o:['٢','٣','−٢','٠'],a:0,L:[[3,2],[3,2]],x:'غير مستقل يعني المستقيمان منطبقان: الميل نفسه والمقطع نفسه، إذن ب = ٢.'},
+ {code:86,q:'ما حل هذا النظام؟',e:['ص = −٢س + ٥','ص = س − ١'],o:['(١، ٢)','(٢، ١)','(٣، −١)','(−٢، ٩)'],a:1,L:[[-2,5],[1,-1]],P:[2,1],x:'−٢س + ٥ = س − ١ ← ٦ = ٣س ← س = ٢، ص = ١ ✓'},
+ {code:93,q:'ما حل هذا النظام؟',e:['س + ص = ٥','س − ص = ١'],o:['(٢، ٣)','(٣، ٢)','(٤، ١)','(٥، ٠)'],a:1,L:[[-1,5],[1,-1]],P:[3,2],x:'نحوّل: ص = −س + ٥ و ص = س − ١، فيتقاطعان في (٣، ٢).'},
+ {code:28,q:'ما نوع هذا النظام؟',e:['ص = ½س + ٢','ص = ½س − ١'],o:['حل واحد · متسق ومستقل','لا يوجد حل · غير متسق','عدد لا نهائي · متسق وغير مستقل'],a:1,L:[[0.5,2],[0.5,-1]],x:'الميلان متساويان (½) والمقطعان مختلفان، فالمستقيمان متوازيان.'},
+ {code:39,q:'ما نوع هذا النظام؟',e:['ص = −س + ٤','ص = ٢س + ٤'],o:['حل واحد · متسق ومستقل','لا يوجد حل · غير متسق','عدد لا نهائي · متسق وغير مستقل'],a:0,L:[[-1,4],[2,4]],P:[0,4],x:'الميلان مختلفان، فيتقاطعان في نقطة واحدة هي (٠، ٤) على محور ص.'},
+ {code:51,q:'مع ريم ٢٠ ريالًا وتدّخر ٥ ريالات أسبوعيًا، ومع جود ٣٥ ريالًا وتدّخر ريالين أسبوعيًا. بعد كم أسبوعًا يتساوى ما معهما؟',e:['ريم: ص = ٥س + ٢٠','جود: ص = ٢س + ٣٥'],o:['٣ أسابيع','٥ أسابيع','٧ أسابيع','١٥ أسبوعًا'],a:1,x:'٥س + ٢٠ = ٢س + ٣٥ ← ٣س = ١٥ ← س = ٥، ويكون مع كل منهما ٤٥ ريالًا.'}
+];
+const LET=['أ','ب','ج','د'];
+const toEn=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const chFind=c=>CHB.find(q=>q.code===+toEn(c).trim());
+const chGraph=(cv,q,show)=>{const lines=[],pts=[];
+  if(show&&q.L){q.L.forEach((l,k)=>lines.push({m:l[0],b:l[1],color:k?RED:BLUE,dash:(k&&q.L[0][0]===l[0]&&q.L[0][1]===l[1])?[14,12]:[]}));if(q.P)pts.push({x:q.P[0],y:q.P[1],color:GREEN,r:10,label:pt(q.P[0],q.P[1])})}
+  graph(cv,{...L,lines,pts});};
+
+let CI=0,CC=[0,0,0,0],chRevd=false,chShowG=false,chT=null;
+$('chPicks').innerHTML=CHB.map((q,j)=>'<button data-ci="'+j+'">'+ar(j+1)+'</button>').join('');
+$('chPicks').querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{CI=+b.dataset.ci;CC=[0,0,0,0];chRevd=false;chShowG=false;chStop();$('chTime').textContent='٠:٣٠';$('chTime').classList.remove('end');chRender()});
+function chRender(){const q=CHB[CI];
+  $('chPicks').querySelectorAll('[data-ci]').forEach(b=>b.classList.toggle('on',+b.dataset.ci===CI));
+  $('chCode').textContent=ar(q.code);$('chQ').textContent=q.q;
+  $('chEq').innerHTML=q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('');
+  const tot=CC.slice(0,q.o.length).reduce((a,b)=>a+b,0);
+  $('chOpts').innerHTML=q.o.map((t,k)=>{const pc=tot?Math.round(CC[k]*100/tot):0;
+    return '<div class="opt'+(chRevd&&k===q.a?' right':'')+'"><div class="bar" style="width:'+pc+'%"></div><span class="let">'+LET[k]+'</span><span class="txt">'+t+(tot?' <small style="color:#6b3fe0">'+ar(pc)+'٪</small>':'')+'</span><span class="tally"><button data-tk="'+k+',1" aria-label="زيادة">+</button><output>'+ar(CC[k])+'</output><button data-tk="'+k+',-1" aria-label="نقص">−</button></span></div>'}).join('');
+  $('chOpts').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.tk.split(',').map(Number);CC[k]=Math.max(0,CC[k]+d);chRender()});
+  $('chExp').innerHTML=chRevd?'<span class="ok">✓ الإجابة الصحيحة: ('+LET[q.a]+') '+q.o[q.a]+'</span><br><span style="font-weight:500">'+q.x+'</span>':'';
+  $('chGr').textContent=chShowG?'إخفاء الرسم':'أظهري الرسم';
+  chGraph($('cvCh'),q,chShowG||chRevd);
+}
+function chStop(){if(chT)clearInterval(chT);chT=null}
+document.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{chStop();let s=+b.dataset.sec;const el=$('chTime');el.classList.remove('end');
+  const show=()=>{el.textContent=ar(Math.floor(s/60))+':'+(s%60<10?'٠':'')+ar(s%60)};show();
+  chT=setInterval(()=>{s--;show();if(s<=0){chStop();el.textContent='انتهى!';el.classList.add('end')}},1000)});
+$('chGr').onclick=()=>{chShowG=!chShowG;chRender()};
+$('chRev').onclick=()=>{chRevd=true;chStop();chRender()};
+$('chZero').onclick=()=>{CC=[0,0,0,0];chRender()};
+draws.ch=chRender;watch($('cvCh'),chRender);
+
+dSet();lab();clsNew();hitNew();race(); chRender();
 }
 </script>
 <style>
