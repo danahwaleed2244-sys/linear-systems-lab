@@ -97,6 +97,23 @@ input[type=range]{width:100%;height:36px;accent-color:var(--green);direction:ltr
 .btn.good{background:var(--ok);border-color:var(--ok);color:#fff}.btn.bad{background:var(--red);border-color:var(--red);color:#fff}.sans .btn[disabled]{opacity:1}
 .pts{font-weight:800;color:var(--ok);font-size:20px}
 
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}.btn.bad{background:var(--red);border-color:var(--red);color:#fff}.sans .btn[disabled]{opacity:1}
+.kopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kopt button{border:0;border-radius:16px;color:#fff;font:800 clamp(19px,2.3vw,24px) Tajawal,sans-serif;padding:16px 12px;min-height:72px;cursor:pointer;text-align:start;display:flex;align-items:center;gap:10px}
+.kopt button .let{width:38px;height:38px;flex:none;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center}
+.kopt button:nth-child(1){background:#f0436a}.kopt button:nth-child(2){background:#1d6fd1}.kopt button:nth-child(3){background:#ff9f1a}.kopt button:nth-child(4){background:#12b886}
+.kopt button[disabled]{opacity:.35}.kopt button.mine{opacity:1;outline:4px solid #2d2350}
+.kopt button.right{opacity:1;box-shadow:0 0 0 5px #c3f5df}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{background:#f3efff;color:#4b2bbf;border-radius:999px;padding:3px 12px;font-weight:800;font-size:16px}
+.chips span.done{background:#d3f9e8;color:#0b7a59}
+.lb{list-style:none;padding:0;margin:8px 0}
+.lb li{display:flex;justify-content:space-between;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;font-size:20px;font-weight:800}
+.lb li:nth-child(1){background:#fff3bf;border-color:#ffd43b}.lb li:nth-child(2){background:#f1f3f5}.lb li:nth-child(3){background:#ffe8cc}
+.lb li.me{outline:3px solid #7c4dff}
+.big{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.3}
+.codein input.nm{width:200px;font-size:24px}
+
 .hint{font-size:15px;opacity:.75;margin-top:6px}
 .hud{position:absolute;top:10px;left:10px;right:10px;z-index:2;direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:clamp(18px,2.4vw,26px);box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .hud .btn{min-height:44px;padding:6px 18px}
@@ -236,23 +253,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--green);direction:ltr
     </div>
   </section>
 
-  <!-- CLASS CHALLENGE (teacher) -->
+  <!-- CLASS CHALLENGE (teacher, live) -->
   <section class="panel" id="ch">
     <div class="fig"><canvas id="cvCh"></canvas></div>
-    <div>
-      <div class="chcode"><span>رمز التحدي</span><b id="chCode"></b><div class="timer" id="chTime">٠:٣٠</div></div>
-      <div class="picks" id="chPicks"></div>
-      <div class="card"><div class="qt" id="chQ" style="font-size:22px;font-weight:800;margin-bottom:6px"></div><div id="chEq"></div></div>
-      <div id="chOpts"></div>
-      <div class="row" style="margin:10px 0">
-        <button class="btn" data-sec="30">٣٠ ثانية</button><button class="btn" data-sec="60">دقيقة</button>
-        <button class="btn" id="chGr">أظهري الرسم</button>
-        <button class="btn solid" id="chRev">أظهري الإجابة</button>
-        <button class="btn" id="chZero">تصفير العدّ</button>
-      </div>
-      <div id="chExp" class="msg"></div>
-      <div class="ask"><b>طريقة التحدي:</b>تفتح الطالبات رابطهن، ويدخلن «تحدي الصف» ويكتبن الرمز ويجاوبن. بعد انتهاء الوقت اسألي: من اختارت (أ)؟ وسجّلي العدد بالزر +، ثم أظهري الإجابة.</div>
-    </div>
+    <div id="chT"></div>
   </section>
 </main>
 <script>
@@ -544,28 +548,69 @@ const chGraph=(cv,q,show)=>{const lines=[],pts=[];
   if(show&&q.L){q.L.forEach((l,k)=>lines.push({m:l[0],b:l[1],color:k?RED:BLUE,dash:(k&&q.L[0][0]===l[0]&&q.L[0][1]===l[1])?[14,12]:[]}));if(q.P)pts.push({x:q.P[0],y:q.P[1],color:GREEN,r:10,label:pt(q.P[0],q.P[1])})}
   graph(cv,{...L,lines,pts});};
 
-let CI=0,CC=[0,0,0,0],chRevd=false,chShowG=false,chT=null;
-$('chPicks').innerHTML=CHB.map((q,j)=>'<button data-ci="'+j+'">'+ar(j+1)+'</button>').join('');
-$('chPicks').querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{CI=+b.dataset.ci;CC=[0,0,0,0];chRevd=false;chShowG=false;chStop();$('chTime').textContent='٠:٣٠';$('chTime').classList.remove('end');chRender()});
-function chRender(){const q=CHB[CI];
-  $('chPicks').querySelectorAll('[data-ci]').forEach(b=>b.classList.toggle('on',+b.dataset.ci===CI));
-  $('chCode').textContent=ar(q.code);$('chQ').textContent=q.q;
-  $('chEq').innerHTML=q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('');
-  const tot=CC.slice(0,q.o.length).reduce((a,b)=>a+b,0);
-  $('chOpts').innerHTML=q.o.map((t,k)=>{const pc=tot?Math.round(CC[k]*100/tot):0;
-    return '<div class="opt'+(chRevd&&k===q.a?' right':'')+'"><div class="bar" style="width:'+pc+'%"></div><span class="let">'+LET[k]+'</span><span class="txt">'+t+(tot?' <small style="color:#6b3fe0">'+ar(pc)+'٪</small>':'')+'</span><span class="tally"><button data-tk="'+k+',1" aria-label="زيادة">+</button><output>'+ar(CC[k])+'</output><button data-tk="'+k+',-1" aria-label="نقص">−</button></span></div>'}).join('');
-  $('chOpts').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.tk.split(',').map(Number);CC[k]=Math.max(0,CC[k]+d);chRender()});
-  $('chExp').innerHTML=chRevd?'<span class="ok">✓ الإجابة الصحيحة: ('+LET[q.a]+') '+q.o[q.a]+'</span><br><span style="font-weight:500">'+q.x+'</span>':'';
-  $('chGr').textContent=chShowG?'إخفاء الرسم':'أظهري الرسم';
-  chGraph($('cvCh'),q,chShowG||chRevd);
+/* ===== Firebase (نفس مشروع السبورة التفاعلية) ===== */
+const FBCFG={apiKey:"AIzaSyB1n24itZDfecT1iM4_YpQ8xfJxReoZg3k",authDomain:"math-board-55cd2.firebaseapp.com",projectId:"math-board-55cd2",storageBucket:"math-board-55cd2.firebasestorage.app",messagingSenderId:"80293329573",appId:"1:80293329573:web:ce4253f4563514e1096b4c"};
+const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+let F=null,FS=null,FA=null,FU=null;
+async function fbLoad(){if(F)return F;const[a,au,fs]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
+  const app=a.initializeApp(FBCFG);FA=au.getAuth(app);FS=fs.getFirestore(app);F=Object.assign({},au,fs);return F}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,n);
+function pts(q,a,dur){if(!a||a.k!==q.a)return 0;return 100+Math.max(0,Math.round(50*(1-a.ms/(dur*1000))))}
+const fmtT=s=>{s=Math.max(0,Math.ceil(s));return ar(Math.floor(s/60))+':'+(s%60<10?'٠':'')+ar(s%60)};
+
+let TR={pin:null,g:'',s:'off',qi:-1,qid:'',dur:30,te:0,sent:[],players:[],unsub:null,showG:false,tick:null,err:''};
+try{const sv=JSON.parse(localStorage.getItem('lsl_host')||'null');if(sv&&sv.pin&&Date.now()-(sv.at||0)<3*3600e3)Object.assign(TR,{pin:sv.pin,g:sv.g,sent:sv.sent||[],s:sv.s==='q'?'r':(sv.s||'lobby'),qi:sv.qi??-1,qid:sv.qid||'',dur:sv.dur||30})}catch(e){}
+const saveT=()=>{try{localStorage.setItem('lsl_host',JSON.stringify({pin:TR.pin,g:TR.g,sent:TR.sent,s:TR.s,qi:TR.qi,qid:TR.qid,dur:TR.dur,at:Date.now()}))}catch(e){}};
+const newPin=()=>String(Math.floor(1000+Math.random()*9000));
+function scores(){const m=TR.players.map(p=>{let s=0;TR.sent.forEach(x=>{s+=pts(CHB[x.qi],(p.ans||{})[x.qid],x.dur)});return {id:p.id,n:p.n,s}});return m.sort((a,b)=>b.s-a.s)}
+function counts(){const c=[0,0,0,0];TR.players.forEach(p=>{const a=(p.ans||{})[TR.qid];if(a&&a.k>=0&&a.k<4)c[a.k]++});return c}
+async function pushHost(){if(!TR.pin||!FU)return;const q=CHB[TR.qi]||null;
+  const d={r:'h',pin:TR.pin,g:TR.g,s:TR.s,owner:FU.uid,t:Date.now(),tn:'لطفيه الطلحي',qi:TR.qi,qid:TR.qid,dur:TR.dur,te:TR.te,
+    cnt:TR.s==='r'||TR.s==='end'?counts():[],o:(TR.s==='r'||TR.s==='end')?scores().slice(0,40).map(x=>({n:x.n,s:x.s,id:x.id})):[]};
+  try{await F.setDoc(F.doc(FS,'rooms/'+TR.pin),d);TR.err=''}
+  catch(e){console.warn(e);if(/permission/.test(e.code||'')&&!TR.retry){TR.retry=1;TR.pin=newPin();saveT();listenP();await pushHost();TR.retry=0;return}TR.retry=0;TR.err='تعذّر الاتصال بالخادم، تأكدي من الإنترنت ثم أعيدي المحاولة';chRender()}}
+function listenP(){if(TR.unsub)TR.unsub();TR.players=[];
+  TR.unsub=F.onSnapshot(F.collection(FS,'rooms/'+TR.pin+'/players'),q=>{TR.players=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>p.g===TR.g&&p.n);if(TR.s==='r'||TR.s==='end'){clearTimeout(TR.pt);TR.pt=setTimeout(pushHost,1500)}chRender()},e=>console.warn(e))}
+async function signIn(){try{await fbLoad();await F.signInWithPopup(FA,new F.GoogleAuthProvider())}catch(e){console.warn(e);TR.err=e&&e.code==='auth/unauthorized-domain'?'هذا الرابط غير مضاف في إعدادات Firebase (Authorized domains)':'تعذّر تسجيل الدخول، حاولي مرة أخرى';chRender()}}
+async function startNew(){if(TR.pin&&TR.s!=='off'){const old=TR.pin;try{await F.setDoc(F.doc(FS,'rooms/'+old),{r:'h',pin:old,s:'closed',owner:FU.uid,t:Date.now(),g:TR.g})}catch(e){}}
+  Object.assign(TR,{pin:newPin(),g:'g'+Date.now().toString(36),s:'lobby',qi:-1,qid:'',te:0,sent:[],players:[]});saveT();listenP();await pushHost();chRender()}
+async function sendQ(qi){Object.assign(TR,{qi,qid:'q'+Date.now().toString(36),s:'q',te:Date.now()+TR.dur*1000,showG:false});TR.sent.push({qid:TR.qid,qi,dur:TR.dur});saveT();await pushHost();chRender()}
+async function reveal(){if(TR.s!=='q')return;TR.s='r';saveT();await pushHost();chRender()}
+async function finish(){TR.s='end';saveT();await pushHost();chRender()}
+function chRender(){const box=$('chT');if(!box)return;const q=CHB[TR.qi];let h='';
+  if(!FU||FU.isAnonymous){h='<div class="card"><div class="big">تحدي الصف المباشر</div><p>سجّلي الدخول بحساب Google نفسه الذي تستخدمينه في السبورة التفاعلية، ثم ابدئي التحدي وأعطي الطالبات الرمز.</p><button class="btn solid" id="chIn">الدخول بحساب Google</button></div>';}
+  else if(TR.s==='off'||!TR.pin){h='<div class="card"><div class="big">جاهزة؟</div><p>اضغطي لإنشاء رمز للصف، فتدخل الطالبات من رابطهن ← «تحدي الصف».</p><button class="btn solid" id="chNew">ابدئي تحديًا جديدًا</button></div>';}
+  else{
+    const tl=TR.s==='q'?(TR.te-Date.now())/1000:0;
+    h+='<div class="chcode"><span>رمز التحدي</span><b>'+ar(TR.pin)+'</b><div class="timer'+(TR.s==='q'&&tl<=0?' end':'')+'" id="chTime">'+(TR.s==='q'?fmtT(tl):'—')+'</div></div>';
+    const ans=TR.players.filter(p=>(p.ans||{})[TR.qid]);
+    h+='<div><b>الطالبات ('+ar(TR.players.length)+')'+(TR.s==='q'?' · أجابت '+ar(ans.length):'')+'</b><div class="chips">'+(TR.players.length?TR.players.map(p=>'<span class="'+(TR.s==='q'&&(p.ans||{})[TR.qid]?'done':'')+'">'+esc(p.n)+'</span>').join(''):'<span>بانتظار دخول الطالبات…</span>')+'</div></div>';
+    if(TR.s==='lobby'||TR.s==='r'){
+      h+='<div class="card"><b>'+(TR.s==='lobby'?'اختاري السؤال الأول':'السؤال التالي')+'</b><div class="row" style="margin:8px 0"><button class="btn'+(TR.dur===20?' on':'')+'" data-dur="20">٢٠ ثانية</button><button class="btn'+(TR.dur===30?' on':'')+'" data-dur="30">٣٠ ثانية</button><button class="btn'+(TR.dur===60?' on':'')+'" data-dur="60">دقيقة</button></div><div class="picks">'+CHB.map((x,j)=>'<button data-send="'+j+'" class="'+(TR.sent.some(s=>s.qi===j)?'on':'')+'" title="'+esc(x.q)+'">'+ar(j+1)+'</button>').join('')+'</div><div class="hint">الأرقام الملوّنة أُرسلت من قبل. اضغطي رقمًا لإرساله فورًا للطالبات.</div></div>';}
+    if(q&&(TR.s==='q'||TR.s==='r')){
+      h+='<div class="card"><div style="font-size:22px;font-weight:800">'+q.q+'</div>'+q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('')+'</div>';
+      const c=counts(),tot=c.reduce((a,b)=>a+b,0);
+      h+=q.o.map((t,k)=>{const pc=tot?Math.round(c[k]*100/tot):0,rv=TR.s==='r';return '<div class="opt'+(rv&&k===q.a?' right':'')+'"><div class="bar" style="width:'+(rv?pc:0)+'%"></div><span class="let">'+LET[k]+'</span><span class="txt">'+t+(rv&&tot?' <small style="color:#6b3fe0">'+ar(pc)+'٪</small>':'')+'</span><output style="font-weight:800;font-size:22px">'+(rv?ar(c[k]):'')+'</output></div>'}).join('');
+      if(TR.s==='q')h+='<div class="row" style="margin:10px 0"><button class="btn solid" id="chRev">أظهري الإجابة</button><button class="btn" id="chGr">'+(TR.showG?'إخفاء الرسم':'أظهري الرسم')+'</button></div>';
+      else h+='<div class="msg ok">✓ ('+LET[q.a]+') '+q.o[q.a]+'</div><p style="font-size:18px;margin-top:0">'+q.x+'</p>';
+    }
+    if(TR.s==='r'||TR.s==='end'){const sc=scores();
+      h+='<div class="card"><b>'+(TR.s==='end'?'🏆 الترتيب النهائي':'الترتيب الآن')+'</b><ol class="lb">'+sc.slice(0,TR.s==='end'?10:5).map((x,j)=>'<li><span>'+ar(j+1)+'. '+esc(x.n)+'</span><span>'+ar(x.s)+'</span></li>').join('')+'</ol></div>';}
+    h+='<div class="row" style="margin-top:10px">'+(TR.s==='r'?'<button class="btn" id="chEnd">إنهاء التحدي وإعلان الترتيب</button>':'')+'<button class="btn" id="chNew">تحدٍّ جديد برمز جديد</button></div>';
+    h+='<div class="ask" style="margin-top:12px"><b>للطالبات:</b>افتحن رابط الطالبة ← «٦ · تحدي الصف» ← اكتبن الرمز '+ar(TR.pin)+' واسمكن.</div>';
+  }
+  if(TR.err)h+='<div class="msg no">'+TR.err+'</div>';
+  box.innerHTML=h;
+  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  on('chIn',signIn);on('chNew',startNew);on('chRev',reveal);on('chEnd',finish);on('chGr',()=>{TR.showG=!TR.showG;chRender()});
+  box.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>sendQ(+b.dataset.send));
+  box.querySelectorAll('[data-dur]').forEach(b=>b.onclick=()=>{TR.dur=+b.dataset.dur;chRender()});
+  if(q)chGraph($('cvCh'),q,TR.s==='r'||TR.showG);else graph($('cvCh'),{...L});
 }
-function chStop(){if(chT)clearInterval(chT);chT=null}
-document.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{chStop();let s=+b.dataset.sec;const el=$('chTime');el.classList.remove('end');
-  const show=()=>{el.textContent=ar(Math.floor(s/60))+':'+(s%60<10?'٠':'')+ar(s%60)};show();
-  chT=setInterval(()=>{s--;show();if(s<=0){chStop();el.textContent='انتهى!';el.classList.add('end')}},1000)});
-$('chGr').onclick=()=>{chShowG=!chShowG;chRender()};
-$('chRev').onclick=()=>{chRevd=true;chStop();chRender()};
-$('chZero').onclick=()=>{CC=[0,0,0,0];chRender()};
+setInterval(()=>{if(TR.s!=='q')return;const tl=(TR.te-Date.now())/1000,el=$('chTime');if(el){el.textContent=fmtT(tl);el.classList.toggle('end',tl<=0)}
+  if(tl<=0||(TR.players.length&&TR.players.every(p=>(p.ans||{})[TR.qid])))reveal()},500);
+(async()=>{try{await fbLoad();F.onAuthStateChanged(FA,u=>{FU=u;if(u&&!u.isAnonymous&&TR.pin&&TR.s!=='off'){listenP();pushHost()}chRender()})}catch(e){TR.err='تعذّر تحميل خدمة التحدي، تأكدي من الإنترنت';chRender()}})();
 draws.ch=chRender;watch($('cvCh'),chRender);
 
 dSet();lab();clsNew();hitNew();race(); chRender();

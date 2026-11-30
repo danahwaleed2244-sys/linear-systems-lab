@@ -98,6 +98,23 @@ input[type=range]{width:100%;height:36px;accent-color:var(--green);direction:ltr
 .btn.good{background:var(--ok);border-color:var(--ok);color:#fff}.btn.bad{background:var(--red);border-color:var(--red);color:#fff}.sans .btn[disabled]{opacity:1}
 .pts{font-weight:800;color:var(--ok);font-size:20px}
 
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}.btn.bad{background:var(--red);border-color:var(--red);color:#fff}.sans .btn[disabled]{opacity:1}
+.kopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kopt button{border:0;border-radius:16px;color:#fff;font:800 clamp(19px,2.3vw,24px) Tajawal,sans-serif;padding:16px 12px;min-height:72px;cursor:pointer;text-align:start;display:flex;align-items:center;gap:10px}
+.kopt button .let{width:38px;height:38px;flex:none;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center}
+.kopt button:nth-child(1){background:#f0436a}.kopt button:nth-child(2){background:#1d6fd1}.kopt button:nth-child(3){background:#ff9f1a}.kopt button:nth-child(4){background:#12b886}
+.kopt button[disabled]{opacity:.35}.kopt button.mine{opacity:1;outline:4px solid #2d2350}
+.kopt button.right{opacity:1;box-shadow:0 0 0 5px #c3f5df}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{background:#f3efff;color:#4b2bbf;border-radius:999px;padding:3px 12px;font-weight:800;font-size:16px}
+.chips span.done{background:#d3f9e8;color:#0b7a59}
+.lb{list-style:none;padding:0;margin:8px 0}
+.lb li{display:flex;justify-content:space-between;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;font-size:20px;font-weight:800}
+.lb li:nth-child(1){background:#fff3bf;border-color:#ffd43b}.lb li:nth-child(2){background:#f1f3f5}.lb li:nth-child(3){background:#ffe8cc}
+.lb li.me{outline:3px solid #7c4dff}
+.big{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.3}
+.codein input.nm{width:200px;font-size:24px}
+
 .hint{font-size:15px;opacity:.75;margin-top:6px}
 .hud{position:absolute;top:10px;left:10px;right:10px;z-index:2;direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:clamp(18px,2.4vw,26px);box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .hud .btn{min-height:44px;padding:6px 18px}
@@ -238,17 +255,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--green);direction:ltr
     </div>
   </section>
 
-  <!-- CLASS CHALLENGE (student) -->
+  <!-- CLASS CHALLENGE (student, live) -->
   <section class="panel" id="ch">
     <div class="fig"><canvas id="cvCh"></canvas></div>
-    <div>
-      <div class="card">
-        <b style="font-size:20px">اكتبي رمز التحدي الظاهر على السبورة</b>
-        <div class="codein"><input id="chIn" inputmode="numeric" maxlength="3" aria-label="رمز التحدي"><button class="btn solid" id="chGo">ابدئي</button></div>
-        <div class="pts" id="chPts"></div>
-      </div>
-      <div id="chBox"></div>
-    </div>
+    <div id="chS"></div>
   </section>
 </main>
 <script>
@@ -550,20 +560,55 @@ const chGraph=(cv,q,show)=>{const lines=[],pts=[];
   if(show&&q.L){q.L.forEach((l,k)=>lines.push({m:l[0],b:l[1],color:k?RED:BLUE,dash:(k&&q.L[0][0]===l[0]&&q.L[0][1]===l[1])?[14,12]:[]}));if(q.P)pts.push({x:q.P[0],y:q.P[1],color:GREEN,r:10,label:pt(q.P[0],q.P[1])})}
   graph(cv,{...L,lines,pts});};
 
-let chQ=null,chAns=null,chScore={ok:0,n:0};
-try{chScore=JSON.parse(localStorage.getItem('chScore'))||chScore}catch(e){}
-function chPts(){$('chPts').textContent=chScore.n?'نقاطي: '+ar(chScore.ok)+' من '+ar(chScore.n):''}
-function chRender(){
-  if(!chQ){$('chBox').innerHTML='<div class="ask"><b>كيف أشارك؟</b>انتظري المعلمة حتى تعرض التحدي، ثم اكتبي الرمز واضغطي «ابدئي».</div>';graph($('cvCh'),{...L});chPts();return}
-  const q=chQ;let h='<div class="card"><div style="font-size:22px;font-weight:800;margin-bottom:6px">'+q.q+'</div>'+q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('')+'</div><div class="sans">';
-  h+=q.o.map((t,k)=>{let c='btn';if(chAns!==null){if(k===q.a)c+=' good';else if(k===chAns)c+=' bad'}return '<button class="'+c+'" data-sa="'+k+'"'+(chAns!==null?' disabled':'')+'>('+LET[k]+') '+t+'</button>'}).join('')+'</div>';
-  if(chAns!==null)h+='<div class="msg '+(chAns===q.a?'ok':'no')+'">'+(chAns===q.a?'✓ أحسنتِ! إجابة صحيحة':'✗ الإجابة الصحيحة ('+LET[q.a]+')')+'</div><p style="font-size:18px">'+q.x+'</p>';
-  $('chBox').innerHTML=h;
-  $('chBox').querySelectorAll('[data-sa]').forEach(b=>b.onclick=()=>{if(chAns!==null)return;chAns=+b.dataset.sa;chScore.n++;if(chAns===q.a)chScore.ok++;try{localStorage.setItem('chScore',JSON.stringify(chScore))}catch(e){}chRender()});
-  chGraph($('cvCh'),q,chAns!==null);chPts();
+/* ===== Firebase (نفس مشروع السبورة التفاعلية) ===== */
+const FBCFG={apiKey:"AIzaSyB1n24itZDfecT1iM4_YpQ8xfJxReoZg3k",authDomain:"math-board-55cd2.firebaseapp.com",projectId:"math-board-55cd2",storageBucket:"math-board-55cd2.firebasestorage.app",messagingSenderId:"80293329573",appId:"1:80293329573:web:ce4253f4563514e1096b4c"};
+const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+let F=null,FS=null,FA=null,FU=null;
+async function fbLoad(){if(F)return F;const[a,au,fs]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
+  const app=a.initializeApp(FBCFG);FA=au.getAuth(app);FS=fs.getFirestore(app);F=Object.assign({},au,fs);return F}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,n);
+function pts(q,a,dur){if(!a||a.k!==q.a)return 0;return 100+Math.max(0,Math.round(50*(1-a.ms/(dur*1000))))}
+const fmtT=s=>{s=Math.max(0,Math.ceil(s));return ar(Math.floor(s/60))+':'+(s%60<10?'٠':'')+ar(s%60)};
+
+let SP={pin:'',n:'',on:false,host:null,unsub:null,ans:{},recv:{},err:''};
+try{const sv=JSON.parse(localStorage.getItem('lsl_sp')||'null');if(sv){SP.pin=sv.pin||'';SP.n=sv.n||'';SP.ans=sv.ans||{}}}catch(e){}
+const saveS=()=>{try{localStorage.setItem('lsl_sp',JSON.stringify({pin:SP.pin,n:SP.n,ans:SP.ans}))}catch(e){}};
+async function pushMe(){if(!FU||!SP.host)return;try{await F.setDoc(F.doc(FS,'rooms/'+SP.pin+'/players/'+FU.uid),{r:'p',n:SP.n,g:SP.host.g,ans:SP.ans,t:Date.now()})}catch(e){console.warn(e);SP.err='تعذّر إرسال إجابتك، تأكدي من الإنترنت';chRender()}}
+async function join(){const pin=toEn($('spPin').value).replace(/\D/g,''),n=clean($('spName').value,30);
+  if(pin.length!==4){SP.err='الرمز من ٤ أرقام';return chRender()}if(!n){SP.err='اكتبي اسمك';return chRender()}
+  SP.err='جارٍ الدخول…';chRender();
+  try{await fbLoad();if(FA.authStateReady)await FA.authStateReady();FU=FA.currentUser||(await F.signInAnonymously(FA)).user}catch(e){console.warn(e);SP.err='تعذّر الاتصال، تأكدي من الإنترنت';return chRender()}
+  if(SP.pin!==pin)SP.ans={};SP.pin=pin;SP.n=n;saveS();if(SP.unsub)SP.unsub();
+  SP.unsub=F.onSnapshot(F.doc(FS,'rooms/'+pin),s=>{const h=s.exists()?s.data():null;
+    if(!h||h.s==='closed'||h.s==='off'){SP.on=false;SP.host=null;SP.err='الرمز غير صحيح أو انتهى التحدي';return chRender()}
+    const first=!SP.on||!SP.host||SP.host.g!==h.g;if(SP.host&&SP.host.g!==h.g)SP.ans={};
+    SP.host=h;SP.on=true;SP.err='';if(h.qid&&!SP.recv[h.qid])SP.recv[h.qid]=Date.now();if(first)pushMe();chRender()},e=>{console.warn(e);SP.err='تعذّر الاتصال بالتحدي';chRender()})}
+function answer(k){const h=SP.host;if(!h||h.s!=='q'||SP.ans[h.qid])return;SP.ans[h.qid]={k,ms:Math.max(0,Date.now()-(SP.recv[h.qid]||Date.now()))};saveS();pushMe();chRender()}
+function myScore(){const h=SP.host;if(!h||!h.o)return null;const i=h.o.findIndex(x=>FU&&x.id===FU.uid);return i<0?null:{rank:i+1,s:h.o[i].s,tot:h.o.length}}
+function chRender(){const box=$('chS');if(!box)return;const h=SP.host;let html='';
+  if(!SP.on){html='<div class="card"><div class="big">تحدي الصف</div><p>اكتبي الرمز الظاهر على السبورة واسمك، ثم ادخلي.</p><div class="codein"><input id="spPin" inputmode="numeric" maxlength="4" placeholder="الرمز" aria-label="رمز التحدي" value="'+esc(SP.pin)+'"><input id="spName" class="nm" maxlength="30" placeholder="اسمك" aria-label="اسمك" value="'+esc(SP.n)+'"></div><button class="btn solid" id="spGo">ادخلي التحدي</button></div>';
+    if(SP.err)html+='<div class="msg '+(SP.err.startsWith('جارٍ')?'':'no')+'">'+SP.err+'</div>';box.innerHTML=html;
+    $('spGo').onclick=join;box.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')join()}));graph($('cvCh'),{...L});return}
+  const q=CHB[h.qi];
+  html+='<div class="chcode"><span>'+esc(SP.n)+'</span><b>'+ar(SP.pin)+'</b><div class="timer" id="spTime">'+(h.s==='q'?fmtT((h.te-Date.now())/1000):'—')+'</div></div>';
+  if(h.s==='lobby')html+='<div class="card"><div class="big">أهلًا '+esc(SP.n)+'! 🌸</div><p>دخلتِ التحدي. انتظري حتى ترسل المعلمة السؤال الأول…</p></div>';
+  if(q&&(h.s==='q'||h.s==='r')){const mine=SP.ans[h.qid];
+    html+='<div class="card"><div style="font-size:22px;font-weight:800">'+q.q+'</div>'+q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('')+'</div>';
+    html+='<div class="kopt">'+q.o.map((t,k)=>{let c='';if(mine&&mine.k===k)c+=' mine';if(h.s==='r'&&k===q.a)c+=' right';return '<button data-k="'+k+'" class="'+c+'"'+(mine||h.s!=='q'?' disabled':'')+'><span class="let">'+LET[k]+'</span>'+t+'</button>'}).join('')+'</div>';
+    if(h.s==='q')html+='<div class="msg">'+(mine?'✓ أُرسلت إجابتك، انتظري إعلان النتيجة…':'اختاري إجابتك بسرعة!')+'</div>';
+    else{const ok=mine&&mine.k===q.a;html+='<div class="msg '+(ok?'ok':'no')+'">'+(ok?'✓ أحسنتِ! إجابة صحيحة +'+ar(pts(q,mine,h.dur||30)):mine?'✗ الإجابة الصحيحة ('+LET[q.a]+')':'لم تجيبي هذه المرة، الإجابة الصحيحة ('+LET[q.a]+')')+'</div><p style="font-size:18px;margin-top:0">'+q.x+'</p>'}}
+  if(h.s==='r'||h.s==='end'){const me=myScore();
+    if(me)html+='<div class="card big">نقاطك: '+ar(me.s)+' · ترتيبك '+ar(me.rank)+' من '+ar(me.tot)+'</div>';
+    if(h.s==='end')html+='<div class="card"><b>🏆 الترتيب النهائي</b><ol class="lb">'+(h.o||[]).slice(0,5).map((x,j)=>'<li class="'+(FU&&x.id===FU.uid?'me':'')+'"><span>'+ar(j+1)+'. '+esc(x.n)+'</span><span>'+ar(x.s)+'</span></li>').join('')+'</ol></div>';}
+  if(SP.err)html+='<div class="msg no">'+SP.err+'</div>';
+  html+='<button class="btn" id="spOut" style="margin-top:8px">خروج</button>';
+  box.innerHTML=html;
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  $('spOut').onclick=()=>{if(SP.unsub)SP.unsub();SP.unsub=null;SP.on=false;SP.host=null;SP.err='';chRender()};
+  if(q)chGraph($('cvCh'),q,h.s==='r');else graph($('cvCh'),{...L});
 }
-$('chGo').onclick=()=>{const q=chFind($('chIn').value);if(!q){$('chBox').innerHTML='<div class="msg no">الرمز غير صحيح، تأكدي منه وأعيدي المحاولة</div>';return}chQ=q;chAns=null;chRender()};
-$('chIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('chGo').click()});
+setInterval(()=>{const h=SP.host,el=$('spTime');if(h&&h.s==='q'&&el)el.textContent=fmtT((h.te-Date.now())/1000)},500);
 draws.ch=chRender;watch($('cvCh'),chRender);
 
 dSet();lab();clsNew();hitNew();race(); chRender();
