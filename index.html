@@ -651,6 +651,7 @@ body{padding-bottom:84px}
     <button data-t="hl" title="تظليل"><svg viewBox="0 0 24 24"><path d="M4 18h16" style="stroke-width:6;opacity:.45"/><path d="M9 14l7-9 3 2-7 9z"/></svg>تظليل</button>
     <button data-t="er" title="المسّاحة"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l8-9 7 6-7 8H9z"/></svg>مسّاحة</button>
     <span class="sep"></span>
+    <button id="penMode" title="قلم آبل يكتب دائمًا. اختاري هل يكتب الإصبع أيضًا أم يتحكم في الصفحة"><svg viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 014 0v6"/><path d="M12 11V9a2 2 0 014 0v3"/><path d="M16 12a2 2 0 014 0v3a6 6 0 01-6 6h-2a6 6 0 01-5-3l-2-4a2 2 0 013-2l2 2"/></svg><span>الإصبع يتحكّم</span></button>
     <button id="penUndo" title="تراجع"><svg viewBox="0 0 24 24"><path d="M9 7l-5 4 5 4"/><path d="M4 11h10a6 6 0 010 12h-3"/></svg>تراجع</button>
     <button id="penClear" title="مسح الكل"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>مسح الكل</button>
   </div>
@@ -680,17 +681,27 @@ setInterval(()=>{check();const w=Math.max(document.documentElement.scrollWidth,i
 addEventListener('resize',size);
 const pos=e=>[e.pageX,e.pageY];
 function erase(x,y){const r=18,a=strokes();for(let j=a.length-1;j>=0;j--){if(a[j].p.some(q=>Math.hypot(q[0]-x,q[1]-y)<r+a[j].w/2)){a.splice(j,1)}}redraw()}
-cv.addEventListener('pointerdown',e=>{if(!on)return;check();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  const [x,y]=pos(e);if(tool==='er'){erase(x,y);cur={er:1};return}
-  cur={c:color,w:tool==='thick'?9:tool==='hl'?22:4,a:tool==='hl'?.35:1,p:[[x,y]]};redraw()});
-cv.addEventListener('pointermove',e=>{if(!on||!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  if(cur.er){const[x,y]=pos(e);erase(x,y);return}
-  evs.forEach(ev=>cur.p.push(pos(ev)));redraw()});
+let fingerDraws=false,penId=null;
+function start(e){check();const [x,y]=pos(e);if(tool==='er'){erase(x,y);cur={er:1};return}
+  cur={c:color,w:tool==='thick'?9:tool==='hl'?22:4,a:tool==='hl'?.35:1,p:[[x,y]]};redraw()}
+function move(e){if(!cur)return;if(cur.er){const[x,y]=pos(e);erase(x,y);return}let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];evs.forEach(ev=>cur.p.push(pos(ev)));redraw()}
 const end=()=>{if(cur&&!cur.er&&cur.p.length)strokes().push(cur);cur=null;redraw()};
+cv.addEventListener('pointerdown',e=>{if(!on||!fingerDraws)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}start(e)});
+cv.addEventListener('pointermove',e=>{if(!on||!cur)return;e.preventDefault();move(e)});
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-function setOn(v){on=v;cv.classList.toggle('on',on);bar.classList.toggle('open',on);document.getElementById('penToggle').classList.toggle('on',on);
+/* قلم آبل يكتب، والإصبع يتحكم في الصفحة */
+const isPen=e=>e.pointerType==='pen';
+document.addEventListener('pointerdown',e=>{if(!on||fingerDraws||!isPen(e)||bar.contains(e.target))return;e.preventDefault();e.stopPropagation();penId=e.pointerId;start(e)},true);
+document.addEventListener('pointermove',e=>{if(penId===null||e.pointerId!==penId)return;e.preventDefault();e.stopPropagation();move(e)},true);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(penId===null||e.pointerId!==penId)return;e.stopPropagation();penId=null;end()},true));
+const stylus=e=>[...(e.changedTouches||[])].some(t=>t.touchType==='stylus');
+['touchstart','touchmove'].forEach(t=>document.addEventListener(t,e=>{if(on&&!fingerDraws&&stylus(e)&&!bar.contains(e.target))e.preventDefault()},{passive:false,capture:true}));
+document.addEventListener('click',e=>{if(on&&!fingerDraws&&e.pointerType==='pen'&&!bar.contains(e.target)){e.preventDefault();e.stopPropagation()}},true);
+function modeLabel(){const b=document.getElementById('penMode');b.classList.toggle('on',fingerDraws);b.querySelector('span').textContent=fingerDraws?'الإصبع يكتب':'الإصبع يتحكّم'}
+function setOn(v){on=v;cv.classList.toggle('on',on&&fingerDraws);bar.classList.toggle('open',on);document.getElementById('penToggle').classList.toggle('on',on);
   document.querySelector('#penToggle span').textContent=on?'إيقاف القلم':'القلم';size()}
 document.getElementById('penToggle').onclick=()=>setOn(!on);
+document.getElementById('penMode').onclick=()=>{fingerDraws=!fingerDraws;cv.classList.toggle('on',on&&fingerDraws);modeLabel()};modeLabel();
 bar.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{color=b.dataset.c;bar.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));if(tool==='er')pick('pen')});
 function pick(t){tool=t;bar.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t))}
 bar.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>pick(b.dataset.t));
