@@ -574,7 +574,8 @@ function listenP(){if(TR.unsub)TR.unsub();TR.players=[];
   TR.unsub=F.onSnapshot(F.collection(FS,'rooms/'+TR.pin+'/players'),q=>{TR.players=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>p.g===TR.g&&p.n);if(TR.s==='r'||TR.s==='end'){clearTimeout(TR.pt);TR.pt=setTimeout(pushHost,1500)}chRender()},e=>console.warn(e))}
 async function signIn(){try{await fbLoad();await F.signInWithPopup(FA,new F.GoogleAuthProvider())}catch(e){console.warn(e);TR.err=e&&e.code==='auth/unauthorized-domain'?'هذا الرابط غير مضاف في إعدادات Firebase (Authorized domains)':'تعذّر تسجيل الدخول، حاولي مرة أخرى';chRender()}}
 async function startNew(){if(TR.pin&&TR.s!=='off'){const old=TR.pin;try{await F.setDoc(F.doc(FS,'rooms/'+old),{r:'h',pin:old,s:'closed',owner:FU.uid,t:Date.now(),g:TR.g})}catch(e){}}
-  Object.assign(TR,{pin:newPin(),g:'g'+Date.now().toString(36),s:'lobby',qi:-1,qid:'',te:0,sent:[],players:[]});saveT();listenP();await pushHost();chRender()}
+  let np=newPin();for(let k=0;k<8;k++){try{const d=await F.getDoc(F.doc(FS,'rooms/'+np));const x=d.exists()?d.data():null;if(!x||x.s==='closed'||Date.now()-(x.t||0)>3*3600e3)break}catch(e){break}np=newPin()}
+  Object.assign(TR,{pin:np,g:'g'+Date.now().toString(36),s:'lobby',qi:-1,qid:'',te:0,sent:[],players:[]});saveT();listenP();await pushHost();chRender()}
 async function sendQ(qi){Object.assign(TR,{qi,qid:'q'+Date.now().toString(36),s:'q',te:Date.now()+TR.dur*1000,showG:false});TR.sent.push({qid:TR.qid,qi,dur:TR.dur});saveT();await pushHost();chRender()}
 async function reveal(){if(TR.s!=='q')return;TR.s='r';saveT();await pushHost();chRender()}
 async function finish(){TR.s='end';saveT();await pushHost();chRender()}
