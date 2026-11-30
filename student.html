@@ -595,7 +595,7 @@ function chRender(){const box=$('chS');if(!box)return;const h=SP.host;let html='
   if(h.s==='lobby')html+='<div class="card"><div class="big">أهلًا '+esc(SP.n)+'! 🌸</div><p>دخلتِ التحدي. انتظري حتى ترسل المعلمة السؤال الأول…</p></div>';
   if(q&&(h.s==='q'||h.s==='r')){const mine=SP.ans[h.qid];
     html+='<div class="card"><div style="font-size:22px;font-weight:800">'+q.q+'</div>'+q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('')+'</div>';
-    html+='<div class="kopt">'+q.o.map((t,k)=>{let c='';if(mine&&mine.k===k)c+=' mine';if(h.s==='r'&&k===q.a)c+=' right';return '<button data-k="'+k+'" class="'+c+'"'+(mine||h.s!=='q'?' disabled':'')+'><span class="let">'+LET[k]+'</span>'+t+'</button>'}).join('')+'</div>';
+    html+='<div class="kopt">'+q.o.map((t,k)=>{let c='';if(mine&&mine.k===k)c+=' mine';if(h.s==='r'&&k===q.a)c+=' right';return '<button data-k="'+k+'" class="'+c+'"'+(mine||h.s!=='q'?' disabled':'')+'><span class="let">'+LET[k]+'</span><span>'+t.replace(' · ','<br><small style="font-weight:700;opacity:.9">')+(t.includes(' · ')?'</small>':'')+'</span></button>'}).join('')+'</div>';
     if(h.s==='q')html+='<div class="msg">'+(mine?'✓ أُرسلت إجابتك، انتظري إعلان النتيجة…':'اختاري إجابتك بسرعة!')+'</div>';
     else{const ok=mine&&mine.k===q.a;html+='<div class="msg '+(ok?'ok':'no')+'">'+(ok?'✓ أحسنتِ! إجابة صحيحة +'+ar(pts(q,mine,h.dur||30)):mine?'✗ الإجابة الصحيحة ('+LET[q.a]+')':'لم تجيبي هذه المرة، الإجابة الصحيحة ('+LET[q.a]+')')+'</div><p style="font-size:18px;margin-top:0">'+q.x+'</p>'}}
   if(h.s==='r'||h.s==='end'){const me=myScore();
