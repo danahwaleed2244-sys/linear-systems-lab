@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>واجبي: الأنظمة الخطية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright classroom worksheet solved together on a projector
+   IDEA: a printed worksheet whose answers unfold step by step
+   PICTURE: large graph-paper grid beside each question
+   COLOUR and TYPE: pink-violet-sky header, violet buttons, book blue/red lines; Tajawal
+   LAYOUT: header, numbered question dots, one question per screen, grid + work column */
+:root{color-scheme:light;--bg:#fff;--page:#fffaf5;--ink:#2d2350;--line:#e4dcff;--green:#7c4dff;--ok:#12b886;--blue:#1d6fd1;--red:#f0436a;--purple:#b05cff;--sun:#ffc83d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:19px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+header{background:linear-gradient(120deg,#ffd6e5 0%,#e3d9ff 45%,#c9f1ff 100%);padding:18px max(4vw,16px) 14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,3.6vw,40px);line-height:1.15;font-weight:800;color:#4b2bbf}
+.sub{margin:4px 0 2px;color:#5a4a86;font-size:17px}
+.who{display:inline-block;background:rgba(255,255,255,.75);color:#6b3fe0;font-weight:800;font-size:16px;border-radius:999px;padding:3px 14px}
+.lnk{display:inline-flex;align-items:center;border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 14px;font-weight:800;font-size:16px;text-decoration:none;min-height:44px}
+.intro{display:none}.intro.on{display:block}
+.ititle{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ititle .num{background:linear-gradient(135deg,#7c4dff,#b05cff);color:#fff;font-weight:800;font-size:34px;border-radius:18px;padding:6px 20px}
+.ititle h2{margin:0;font-size:clamp(28px,4vw,44px);color:#4b2bbf;line-height:1.15}
+.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:start}
+@media(max-width:820px){.igrid{grid-template-columns:minmax(0,1fr)}}
+.box h3{margin:0 0 6px;font-size:22px;color:#d6336c}
+.box p,.box li{font-size:19px;margin:4px 0}
+.box ul{margin:0;padding-inline-start:22px}
+.voc{list-style:none;padding:0;margin:0}
+.voc li{margin-bottom:8px}.voc b{background:#fff3bf;padding:0 6px;border-radius:6px}
+.why{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:700px){.why{grid-template-columns:minmax(0,1fr)}}
+.mini{position:relative;aspect-ratio:1/1;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;direction:ltr}
+.mini.w{aspect-ratio:4/3}.mini canvas{position:absolute;inset:0;width:100%;height:100%}
+.kc{width:100%;border-collapse:collapse;table-layout:fixed;font-size:19px}
+.kc th,.kc td{border:2px solid var(--line);padding:8px;text-align:center;vertical-align:middle}
+.kc th{background:#f3efff;color:#4b2bbf;width:18%}
+.kc thead th{background:linear-gradient(120deg,#7c4dff,#b05cff);color:#fff;font-size:21px}
+.kc .mini{max-width:200px;margin:auto}
+.tip td,.tip th{font-size:17px}
+.start{font-size:21px;padding:14px 26px}
+.secb{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(120deg,#ff6b9a,#b05cff);color:#fff;border-radius:16px;padding:10px 18px;margin:6px 0 8px}
+.secb .fq{font-size:clamp(24px,3vw,30px);font-weight:800}.secb .pg{font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 12px;white-space:nowrap}
+.qno{font-size:clamp(22px,2.6vw,28px);font-weight:800;color:#4b2bbf;margin-bottom:6px}
+.hwp{margin-top:10px}.hwbar{height:14px;background:rgba(255,255,255,.7);border-radius:999px;overflow:hidden}.hwbar span{display:block;height:100%;background:linear-gradient(90deg,#12b886,#7c4dff);border-radius:999px;transition:width .4s}
+.hwtxt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:19px;margin-top:6px}.gold{color:#f59f00}
+.certov{display:none;position:fixed;inset:0;z-index:90;background:rgba(45,35,80,.55);overflow:auto;padding:20px}.certov.on{display:block}
+.cbox{max-width:760px;margin:20px auto;background:#fff;border-radius:24px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.cbox.cert{border:10px double #b08900;background:radial-gradient(circle at top,#fff9db,#fff 60%)}
+.cbox h2{margin:6px 0 10px;font-size:clamp(30px,4.5vw,44px);color:#4b2bbf}
+.cbox p{font-size:20px;margin:8px 0}.cstar{font-size:56px;color:#f59f00;line-height:1}
+.cname{font-size:clamp(30px,5vw,46px);font-weight:800;color:#d6336c;margin:10px 0;border-bottom:3px dashed #e4dcff;padding-bottom:6px}
+.cpts{display:inline-block;background:#fff3bf;color:#b08900;font-weight:800;font-size:22px;border-radius:999px;padding:6px 18px;margin:8px 0}
+.cfoot{color:#5a4a86;font-size:17px!important}.chint{text-align:center;color:#fff;font-weight:800;font-size:20px}
+.cin{font:800 22px Tajawal,sans-serif;border:3px solid #e4dcff;border-radius:14px;padding:8px 12px;width:min(100%,360px);text-align:center}
+.sessions .btn{font-size:19px}
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.dots .part{font-weight:800;font-size:14px;color:#6b3fe0;background:rgba(255,255,255,.75);border-radius:999px;padding:3px 10px}
+.dots button{width:46px;height:46px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font:800 19px Tajawal,sans-serif;cursor:pointer}
+.dots button.cur{background:var(--green);color:#fff}
+.dots button.done{border-color:var(--ok);background:#dcfaef;color:#0b7a59}
+main{padding:22px max(4vw,16px) 40px;max-width:1300px;margin:auto}
+.q{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:820px){.q{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;width:100%;aspect-ratio:1/1;max-height:76vh;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;direction:ltr;box-shadow:0 8px 24px rgba(124,77,255,.12)}
+.fig.wide{aspect-ratio:4/3}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{display:inline-block;background:#fff0f6;color:#d6336c;font-weight:800;border-radius:999px;padding:3px 14px;font-size:16px;margin-bottom:6px}
+.qt{font-size:clamp(21px,2.4vw,26px);font-weight:800;margin:0 0 10px;line-height:1.4}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(124,77,255,.08)}
+.eq{font-size:clamp(25px,3vw,33px);font-weight:800;line-height:1.35}
+.b{color:var(--blue)}.r{color:var(--red)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.66em;line-height:1.15;margin:0 3px}.fr span:first-child{border-bottom:2px solid currentColor}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:10px 16px;font:800 18px Tajawal,sans-serif;cursor:pointer;min-height:48px}
+.btn.solid{background:var(--green);color:#fff}
+.btn.on{background:var(--green);color:#fff}
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:var(--red);border-color:var(--red);color:#fff}
+.btn[disabled]{opacity:.4}
+.btn:focus-visible,.dots button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ans3 .btn{font-size:17px;padding:10px 6px;line-height:1.3}
+.steps{margin:10px 0 0;padding:0;list-style:none}
+.steps li{background:#f6f2ff;border-inline-start:5px solid var(--sun);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:19px}
+.pair{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:26px;font-weight:800;margin:6px 0 10px}
+.step{display:inline-flex;align-items:center;gap:6px;background:#f6f2ff;border-radius:14px;padding:4px}
+.step button{width:46px;height:46px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 24px Tajawal,sans-serif;cursor:pointer}
+.step output{min-width:58px;text-align:center;font-size:28px}
+.msg{font-size:21px;font-weight:800;min-height:1.5em;margin:6px 0}
+.ok{color:var(--ok)}.no{color:var(--red)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:19px;cursor:pointer}
+label.chk input{width:26px;height:26px;accent-color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>واجبي: حل نظام من معادلتين بيانيًا</h1>
+      <p class="sub">الصف الثالث متوسط · الدرس ٥-١ · فقرة تدرب وحل المسائل: الأسئلة ١٨ إلى ٢٩</p>
+      <span class="who">المعلمة: لطفيه الطلحي · متوسطة السيل الصغير</span>
+    </div>
+    <a class="lnk" href="student.html">← مختبري</a>
+  </div>
+  <div class="row sessions" style="margin-top:12px;display:none">
+    <button class="btn on" data-ss="0">مقدمة الدرس</button>
+    <button class="btn" data-ss="1">الحصة الأولى · التصنيف</button>
+    <button class="btn" data-ss="2">الحصة الثانية · الرسم والحل</button>
+    <button class="btn" data-ss="3">الواجب · تدرب ١٨ إلى ٢٩</button>
+  </div>
+  <div class="hwp" id="hwProg"></div>
+  <nav class="dots" id="dots"></nav>
+</header>
+<main>
+  <section class="intro" id="intro">
+    <div class="ititle"><span class="num">٥-١</span><h2>حل نظام من معادلتين خطيتين بيانيًا</h2></div>
+    <div class="igrid">
+      <div>
+        <div class="card box"><h3>فيما سبق</h3><p>درستِ التمثيل البياني للمعادلات الخطية.</p></div>
+        <div class="card box"><h3>والآن</h3><ul><li>أتعرّف عدد حلول نظام مكوّن من معادلتين خطيتين.</li><li>أحلّ نظامًا مكوّنًا من معادلتين خطيتين بيانيًا.</li></ul></div>
+        <div class="card box"><h3>المفردات</h3><ul class="voc">
+          <li><b>نظام من معادلتين</b>: معادلتان معًا، وحلّه الزوج المرتب الذي يحقق المعادلتين كلتيهما.</li>
+          <li><b>النظام المتسق</b>: له حل واحد على الأقل؛ مستقيماه يتقاطعان أو ينطبقان.</li>
+          <li><b>النظام المستقل</b>: متسق وله حل واحد فقط.</li>
+          <li><b>النظام غير المستقل</b>: متسق وله عدد لا نهائي من الحلول.</li>
+          <li><b>النظام غير المتسق</b>: ليس له حل؛ مستقيماه متوازيان.</li></ul></div>
+      </div>
+      <div>
+        <div class="card box"><h3>لماذا؟</h3><div class="why">
+          <div><p>تكلفة إعداد أقراص مدمجة علمية ١٥٠٠ ريال، وتكلفة نسخ القرص الواحد ٤ ريالات، ويُباع بـ ١٠ ريالات. متى يبدأ الربح؟</p>
+          <p class="b"><b>التكلفة:</b> ص = ٤س + ١٥٠٠</p><p class="r"><b>المبيعات:</b> ص = ١٠س</p>
+          <p>المستقيمان يتقاطعان عند بيع <b>٢٥٠</b> قرصًا، فيبدأ الربح عند بيع أكثر من ٢٥٠ قرصًا.</p></div>
+          <div class="mini w"><canvas id="cvWhy"></canvas></div></div></div>
+        <div class="card box"><h3>مفهوم أساسي: الحلول الممكنة</h3>
+          <table class="kc"><thead><tr><th></th><th>حل واحد فقط</th><th>عدد لا نهائي</th><th>لا يوجد حل</th></tr></thead><tbody>
+          <tr><th>المصطلح</th><td>متسق ومستقل</td><td>متسق وغير مستقل</td><td>غير متسق</td></tr>
+          <tr><th>التمثيل البياني</th><td><div class="mini"><canvas id="k1"></canvas></div></td><td><div class="mini"><canvas id="k2"></canvas></div></td><td><div class="mini"><canvas id="k3"></canvas></div></td></tr>
+          </tbody></table></div>
+        <div class="card box"><h3>إرشاد للدراسة: عدد الحلول</h3><p>عندما تُكتب المعادلتان على الصورة ص = م س + ب، فإن قيم م و ب تحدد عدد الحلول:</p>
+          <table class="kc tip"><thead><tr><th style="width:auto">المقارنة بين قيم م و ب</th><th style="width:auto">عدد الحلول</th></tr></thead><tbody>
+          <tr><td>قيمتا م مختلفتان</td><td>حل واحد</td></tr>
+          <tr><td>قيمتا م متساويتان، وقيمتا ب مختلفتان</td><td>لا يوجد حل</td></tr>
+          <tr><td>قيمتا م متساويتان، وقيمتا ب متساويتان</td><td>عدد لا نهائي</td></tr></tbody></table></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn solid start" id="goS1">ابدئي الحصة الأولى ←</button></div>
+  </section>
+  <section class="q">
+    <div class="fig" id="figBox"><canvas id="cv"></canvas></div>
+    <div id="work"></div>
+  </section>
+  <div class="nav">
+    <button class="btn" id="prev">→ السؤال السابق</button>
+    <button class="btn solid" id="next">السؤال التالي ←</button>
+  </div>
+</main>
+<section id="cert" class="certov" role="dialog" aria-label="شهادة إتمام الواجب"></section>
+<script>
+{
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>{let s=String(Math.round(n*100)/100);return s.replace('-','−').replace('.','٫').replace(/\d/g,d=>AR[d])};
+const $=id=>document.getElementById(id);
+const PAL={'--grid':'#c9c2e8','--gridM':'#c9c2e8','--axis':'#2d2350','--bg':'#ffffff'};const css=v=>PAL[v];
+const pt=(x,y)=>'('+ar(x)+'، '+ar(y)+')';
+const BLUE='#1d6fd1',RED='#f0436a',GREEN='#12b886';
+function graph(cv,g){
+  const W=cv.clientWidth,H=cv.clientHeight,d=window.devicePixelRatio||1;
+  cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='rtl';
+  const p=g.pad||{l:12,r:12,t:12,b:12};
+  const X=x=>p.l+(x-g.x0)/(g.x1-g.x0)*(W-p.l-p.r), Y=y=>H-p.b-(y-g.y0)/(g.y1-g.y0)*(H-p.t-p.b);
+  g.X=X;g.Y=Y;g.inv=(px,py)=>[g.x0+(px-p.l)/(W-p.l-p.r)*(g.x1-g.x0),g.y0+(H-p.b-py)/(H-p.t-p.b)*(g.y1-g.y0)];
+  c.clearRect(0,0,W,H);const gm=css('--grid'),gM=css('--gridM');
+  const gl=(i,f)=>{const maj=Math.round(i)%5===0;c.strokeStyle=maj?gM:gm;c.lineWidth=1.3;c.beginPath();f();c.stroke()};
+  for(let x=Math.ceil(g.x0/g.xs)*g.xs;x<=g.x1;x+=g.xs)gl(x/g.xs,()=>{c.moveTo(X(x),Y(g.y0));c.lineTo(X(x),Y(g.y1))});
+  for(let y=Math.ceil(g.y0/g.ys)*g.ys;y<=g.y1;y+=g.ys)gl(y/g.ys,()=>{c.moveTo(X(g.x0),Y(y));c.lineTo(X(g.x1),Y(y))});
+  const ax=css('--axis');c.strokeStyle=ax;c.fillStyle=ax;c.lineWidth=3;
+  const ox=Math.min(Math.max(0,g.x0),g.x1),oy=Math.min(Math.max(0,g.y0),g.y1);
+  c.beginPath();c.moveTo(X(g.x0),Y(oy));c.lineTo(X(g.x1),Y(oy));c.moveTo(X(ox),Y(g.y0));c.lineTo(X(ox),Y(g.y1));c.stroke();
+  const small=W<420;c.font='bold '+(small?10:(g.center?13:15))+'px Tajawal,sans-serif';c.textAlign='center';c.textBaseline='top';
+  const lstep=g.lab||g.xs*(small?2:1);
+  for(let x=Math.ceil(g.x0/lstep)*lstep;x<=g.x1;x+=lstep){if(x===0&&g.center)continue;c.fillText(ar(x),X(x),Math.min(Y(oy)+4,H-16))}
+  c.textAlign='right';c.textBaseline='middle';
+  const ylstep=g.ylab||g.ys*(small?2:1);
+  for(let y=Math.ceil(g.y0/ylstep)*ylstep;y<=g.y1;y+=ylstep){if(y===0&&g.center)continue;c.fillText(ar(y),Math.max(X(ox)-5,p.l-5>20?p.l-5:28),Y(y))}
+  c.font='bold 18px Tajawal,sans-serif';c.textAlign='center';
+  c.fillText('س',X(g.x1)-10,Y(oy)-14);c.fillText('ص',X(ox)+14,Y(g.y1)+12);
+  if(g.center){c.font='bold 14px Tajawal,sans-serif';c.fillText('م',X(0)-10,Y(0)+12)}
+  for(const L of g.lines||[]){c.save();c.strokeStyle=L.color;c.lineWidth=L.w||4;c.setLineDash(L.dash||[]);c.lineCap='round';
+    c.beginPath();if(L.vx!==undefined){c.moveTo(X(L.vx),Y(g.y0));c.lineTo(X(L.vx),Y(g.y1))}else{const xa=L.from??g.x0,xb=L.to??g.x1;c.moveTo(X(xa),Y(L.m*xa+L.b));c.lineTo(X(xb),Y(L.m*xb+L.b))}c.stroke();c.restore()}
+  for(const S of g.stairs||[]){c.save();c.strokeStyle=S.color;c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();
+    c.moveTo(X(S.x),Y(S.y));c.lineTo(X(S.x+S.run),Y(S.y));c.lineTo(X(S.x+S.run),Y(S.y+S.rise));c.stroke();c.setLineDash([]);
+    const ex=X(S.x+S.run),ey=Y(S.y+S.rise),sg=Math.sign(ey-Y(S.y));
+    if(sg){c.fillStyle=S.color;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-8,ey-12*sg);c.lineTo(ex+8,ey-12*sg);c.closePath();c.fill()}c.restore()}
+  for(const P of g.pts||[]){c.beginPath();c.arc(X(P.x),Y(P.y),P.r||9,0,7);c.fillStyle=P.color;c.fill();c.lineWidth=3;c.strokeStyle=css('--bg');c.stroke();
+    if(P.label){c.font='bold 17px Tajawal,sans-serif';c.textAlign='center';const w=c.measureText(P.label).width+14,lx=Math.min(Math.max(X(P.x),w/2+4),W-w/2-4),ly=Y(P.y)-26<14?Y(P.y)+28:Y(P.y)-26;
+      c.fillStyle=css('--bg');c.fillRect(lx-w/2,ly-12,w,24);c.fillStyle=P.color;c.textBaseline='middle';c.fillText(P.label,lx,ly)}}
+  return g;
+}
+
+const L={x0:-10,x1:10,y0:-10,y1:10,xs:1,ys:1,lab:1,ylab:1,center:true};
+const mv=E=>E.m[0]/E.m[1];
+const rhs=E=>{const[n,d]=E.m,a=Math.abs(n);const coef=d===1?(a===1?'':ar(a)):'<span class="fr"><span>'+ar(a)+'</span><span>'+ar(d)+'</span></span>';
+  const bs=E.bh||ar(Math.abs(E.b));if(n===0)return (E.b<0?'−':'')+bs;
+  return (n<0?'−':'')+coef+'س'+(E.b>0?' + '+bs:E.b<0?' − '+bs:'')};
+const isV=E=>E.v!==undefined;
+const eqH=E=>isV(E)?'س = '+ar(E.v):'ص = '+rhs(E);
+const fr=(n,d)=>(n<0?'−':'')+'<span class="fr"><span>'+ar(Math.abs(n))+'</span><span>'+ar(d)+'</span></span>';
+const slopeH=E=>E.m[1]===1?ar(E.m[0]):(E.m[0]<0?'−':'')+'<span class="fr"><span>'+ar(Math.abs(E.m[0]))+'</span><span>'+ar(E.m[1])+'</span></span>';
+const KIND={'1':'حل واحد · متسق ومستقل','0':'لا يوجد حل · غير متسق','inf':'عدد لا نهائي · متسق وغير مستقل'};
+const kindOf=(A,B)=>(isV(A)||isV(B))?(isV(A)&&isV(B)?(A.v===B.v?'inf':'0'):'1'):mv(A)!==mv(B)?'1':A.b!==B.b?'0':'inf';
+const inter=(A,B)=>{if(isV(A)){const x=A.v;return[x,Math.round((mv(B)*x+B.b)*1e6)/1e6]}if(isV(B)){const x=B.v;return[x,Math.round((mv(A)*x+A.b)*1e6)/1e6]}const R=v=>Math.round(v*1e6)/1e6,x=R((B.b-A.b)/(mv(A)-mv(B)));return[x,R(mv(A)*x+A.b)]};
+const lineOf=(E,color,o={})=>isV(E)?{vx:E.v,color,...o}:{m:mv(E),b:E.b,color,...o};
+
+/* QUESTIONS (على نمط تحقق من فهمك) */
+const BK=[{m:[-3,1],b:1,c:'#1d6fd1'},{m:[3,1],b:1,c:'#e03131'},{m:[1,1],b:-3,c:'#2f9e44'},{m:[1,1],b:3,c:'#9c36b5'}];
+const BK2=[{m:[0,1],b:6,c:'#1d6fd1'},{m:[-3,1],b:-4,c:'#e03131'},{m:[3,1],b:-4,c:'#2f9e44'},{m:[3,1],b:4,c:'#9c36b5'},{m:[-3,1],b:4,c:'#4dabf7'}];
+const bk=(A,j,o)=>Object.assign({},A[j],o?{o}:{});
+const Q=[
+ {n:1,src:'tk',p:1,bg:BK,e:[bk(BK,0),bk(BK,1)]},
+ {n:2,src:'tk',p:1,bg:BK,e:[bk(BK,1),bk(BK,2)]},
+ {n:3,src:'tk',p:1,bg:BK,e:[bk(BK,2),bk(BK,3)]},
+ {n:4,src:'tk',p:1,bg:BK,e:[bk(BK,3),bk(BK,3,'س − ص = −٣')]},
+ {n:5,src:'tk',p:2,e:[{m:[1,1],b:4},{m:[-1,1],b:-4}]},
+ {n:6,src:'tk',p:2,e:[{m:[1,1],b:3},{m:[2,1],b:4}]},
+ {n:7,src:'tk',p:3,story:'قرأ صالح ٣٥ صفحة من كتاب، ويقرأ ٢٠ صفحة يوميًا. وقرأ عبدالله ٨٥ صفحة، ويقرأ ١٠ صفحات يوميًا.<br>أ) اكتب معادلة لكلٍّ منهما.<br>ب) مثّل كل معادلة بيانيًا.<br>جـ) بعد كم يوم يصبح ما قرأه صالح أكثر مما قرأه عبدالله؟ تحقق من إجابتك وفسّرها.',
+  names:['صالح','عبدالله'],e:[{m:[20,1],b:35},{m:[10,1],b:85}],xl:'عدد الأيام',yl:'عدد الصفحات',unit:'أيام',yu:'صفحة',xmax:10,ymax:250,ys:25,
+  after:'، وبعد اليوم الخامس يصبح ما قرأه صالح أكثر مما قرأه عبدالله'},
+ {n:8,src:'td',p:1,bg:BK2,e:[bk(BK2,4),bk(BK2,1)]},
+ {n:9,src:'td',p:1,bg:BK2,e:[bk(BK2,1),bk(BK2,2)]},
+ {n:10,src:'td',p:1,bg:BK2,e:[bk(BK2,3,'٣س − ص = −٤'),bk(BK2,4)]},
+ {n:11,src:'td',p:1,bg:BK2,e:[bk(BK2,2,'٣س − ص = ٤'),bk(BK2,4,'٣س + ص = ٤')]},
+ {n:12,src:'td',p:2,e:[{m:[4,1],b:2},{m:[-2,1],b:-3}],exact:'('+fr(-5,6)+' ، '+fr(-4,3)+')'},
+ {n:13,src:'td',p:2,e:[{m:[1,1],b:-6},{m:[1,1],b:2}]},
+ {n:14,src:'td',p:2,e:[{m:[-1,1],b:4,o:'س + ص = ٤'},{m:[-1,1],b:4,o:'٣س + ٣ص = ١٢'}]},
+ {n:15,src:'td',p:2,e:[{m:[1,1],b:2,o:'س − ص = −٢'},{m:[1,1],b:2,o:'−س + ص = ٢'}]},
+ {n:16,src:'td',p:2,e:[{m:[-1,2],b:1.5,bh:fr(3,2),o:'س + ٢ص = ٣'},{v:5,o:'س = ٥'}]},
+ {n:17,src:'td',p:2,e:[{m:[-2,1],b:-4,o:'٢س + ص = −٤'},{m:[-2,1],b:3,o:'ص + ٢س = ٣'}]},
+ {n:18,src:'td',g:'من واقع الحياة',p:3,story:'<b>هوايات:</b> يتنافس خالد وسعود في جمع الطوابع التذكارية. لدى خالد ٣٠ طابعًا ويضيف إليها أسبوعيًا ٤٠ طابعًا، ولدى سعود ٥٠ طابعًا ويضيف إليها ٣٠ طابعًا كل أسبوع.<br>أ) فاكتب معادلة تعبّر عن عدد الطوابع التي جمعها كل منهما.<br>ب) مثّل كل معادلة بيانيًا.<br>جـ) بعد كم أسبوع يصبح لدى كل منهما العدد نفسه من الطوابع؟',
+  names:['خالد','سعود'],e:[{m:[40,1],b:30},{m:[30,1],b:50}],xl:'عدد الأسابيع',yl:'عدد الطوابع',unit:'أسابيع',yu:'طابعًا',when:'بعد أسبوعين',xmax:10,ymax:450,ys:50},
+ {n:19,src:'td',g:'تمثيل وحل',p:2,e:[{m:[1,2],b:0},{m:[1,1],b:2}]},
+ {n:20,src:'td',g:'تمثيل وحل',p:2,r:[-5,15,-18,2],e:[{m:[2,1],b:-17},{m:[1,1],b:-10}]},
+ {n:21,src:'td',g:'تمثيل وحل',p:2,e:[{m:[3,4],b:6,o:'−٣س + ٤ص = ٢٤'},{m:[4,1],b:-7,o:'٤س − ص = ٧'}]},
+ {n:22,src:'td',g:'تمثيل وحل',p:2,e:[{m:[1,4],b:-0.75,bh:fr(3,4),o:'٢س − ٨ص = ٦'},{m:[1,4],b:-0.75,bh:fr(3,4),o:'س − ٤ص = ٣'}]},
+ {n:23,src:'td',g:'تمثيل وحل',p:2,e:[{m:[2,3],b:-2,o:'٤س − ٦ص = ١٢'},{m:[2,3],b:-2,o:'−٢س + ٣ص = −٦'}]},
+ {n:24,src:'td',g:'تمثيل وحل',p:2,e:[{m:[-2,3],b:10/3,bh:fr(10,3),o:'٢س + ٣ص = ١٠'},{m:[-2,3],b:2,o:'٤س + ٦ص = ١٢'}]},
+ {n:25,src:'td',g:'تمثيل وحل',p:2,e:[{m:[-3,2],b:5,o:'٣س + ٢ص = ١٠'},{m:[-2,3],b:10/3,bh:fr(10,3),o:'٢س + ٣ص = ١٠'}]},
+ {n:26,src:'td',g:'تمثيل وحل',p:2,e:[{m:[-3,2],b:0.5,bh:fr(1,2),o:fr(3,4)+'س + '+fr(1,2)+'ص = '+fr(1,4)},{m:[-4,3],b:1,o:fr(2,3)+'س + '+fr(1,2)+'ص = '+fr(1,2)}]},
+ {n:27,src:'td',g:'من واقع الحياة',p:3,story:'<b>تصوير:</b> افترض أن ص تمثل عدد آلات التصوير التي باعها متجر (بالمئات)، وس عدد السنوات منذ عام ١٤٢٠هـ. المعادلة ص = ١٢٫٥س + ١٠٫٩ تعبّر عن آلات التصوير الرقمية، والمعادلة ص = −٩٫١س + ٧٨٫٨ تعبّر عن آلات التصوير العادية.<br>أ) فمثّل كل معادلة بيانيًا.<br>ب) ما العام الذي تتجاوز فيه مبيعات آلات التصوير الرقمية مبيعات آلات التصوير العادية؟<br>جـ) في أي عام ستتوقف مبيعات آلات التصوير العادية؟',
+  names:['الرقمية','العادية'],e:[{m:[12.5,1],b:10.9},{m:[-9.1,1],b:78.8}],xl:'عدد السنوات منذ ١٤٢٠هـ',yl:'عدد آلات التصوير (بالمئات)',xmax:10,ymax:140,ys:20,
+  year:1420,target:4,ask:'العام الذي تتجاوز فيه الرقمية العادية',
+  okMsg:'✓ صحيح! المستقيمان يتقاطعان عند س ≈ ٣٫١، أي خلال عام ١٤٢٣هـ، فتتجاوز مبيعات الرقمية العادية في عام ١٤٢٤هـ.<br>جـ) مستقيم العادية يقطع محور س عند س ≈ ٨٫٧، أي تتوقف مبيعاتها نحو عام ١٤٢٩هـ.'},
+ {n:28,src:'td',g:'تمثيل وحل',p:2,e:[{m:[3,5],b:-5,o:'٢ص = ١٫٢س − ١٠'},{m:[3,5],b:0,o:'٤ص = ٢٫٤س'}]},
+ {n:29,src:'td',g:'تمثيل وحل',p:2,r:[-2,16,-1,17],e:[{m:[-8,3],b:16,o:'س = ٦ − '+fr(3,8)+'ص'},{m:[-8,3],b:16,o:'٤ = '+fr(2,3)+'س + '+fr(1,4)+'ص'}]}
+];
+const PART={1:'التصنيف (مثل تحقق ١)',2:'التمثيل البياني والحل (مثل تحقق ٢)',3:'من واقع الحياة (مثل تحقق ٣)'};
+Q.forEach(q=>{q.s=q.n>=18?3:q.p===1?1:2});
+Q.sort((a,b)=>a.s-b.s||a.n-b.n);
+let sess=3;const inS=()=>Q.map((q,j)=>j).filter(j=>Q[j].s===sess);
+let i=0;const S=Q.map(()=>({show:[],ans:null,v:[0,0],done:false}));
+try{const sv=JSON.parse(localStorage.getItem('hw51')||'{}');Q.forEach((q,j)=>{if(sv[q.n])Object.assign(S[j],sv[q.n])})}catch(e){}
+function saveHW(){try{const o={};Q.forEach((q,j)=>{if(q.s===3){const x=S[j];o[q.n]={show:x.show,v:x.v,done:x.done,num:x.num,stars:x.stars,tries:x.tries,hinted:x.hinted,msg:x.msg}}});localStorage.setItem('hw51',JSON.stringify(o))}catch(e){}}
+const unlocked=s=>s.done||(s.tries||0)>0;
+function hwProg(){const L2=Q.map((q,j)=>j).filter(j=>Q[j].s===3),d=L2.filter(j=>S[j].done).length,st=L2.reduce((a,j)=>a+(S[j].stars||0),0),all=d===L2.length;
+  $('hwProg').innerHTML='<div class="hwbar"><span style="width:'+Math.round(d*100/L2.length)+'%"></span></div><div class="hwtxt">أنجزتِ '+ar(d)+' من '+ar(L2.length)+' · <b class="gold">★ '+ar(st)+'</b> من '+ar(L2.length*3)+(all?' <button class="btn solid" id="certBtn">اعرضي شهادتي 🏅</button>':'')+'</div>';
+  const cb=$('certBtn');if(cb)cb.onclick=openCert;return all}
+
+function dots(){hwProg();
+  document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',+b.dataset.ss===sess));
+  let h='',lp='';inS().forEach((j,pos)=>{const q=Q[j];const g=q.g||(q.src==='tk'?'تأكد':'تدرب')+' · مثال '+ar(q.p);if(g!==lp){h+='<span class="part">'+g+'</span>';lp=g}
+    h+='<button class="'+(j===i?'cur':S[j].done?'done':'')+'" data-j="'+j+'" aria-label="السؤال '+q.n+'">'+ar(q.n)+'</button>'});
+  $('dots').innerHTML=h;$('dots').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(+b.dataset.j));
+}
+function eqLine(E,k){return '<div class="eq '+k+'"'+(E.c?' style="color:'+E.c+'"':'')+'>'+(E.o||eqH(E))+'</div>'}
+function draw(){
+  const q=Q[i],s=S[i],cv=$('cv');$('figBox').className='fig'+(q.p===3?' wide':'');
+  if(q.p===3){
+    const lines=[],pts=[];if(s.show.includes('g')){q.e.forEach((E,k)=>lines.push({m:mv(E),b:E.b,color:k?RED:BLUE,from:0,to:q.xmax}))}
+    if(s.show.includes('sol')){const[x,y]=inter(...q.e);pts.push({x,y,color:GREEN,r:10,label:pt(Math.round(x*10)/10,Math.round(y*10)/10)})}
+    graph(cv,{x0:0,x1:q.xmax,y0:0,y1:q.ymax,xs:1,ys:q.ys,lab:1,ylab:q.ys,pad:{l:46,r:16,t:16,b:30},lines,pts});return;
+  }
+  const lines=[],pts=[],stairs=[];
+  if(q.bg)q.bg.forEach(E=>{if(!q.e.some(F=>F.m[0]===E.m[0]&&F.b===E.b))lines.push({m:mv(E),b:E.b,color:'#ddd6f3',w:3})});
+  q.e.forEach((E,k)=>{const col=E.c||(k?RED:BLUE);
+    if(q.p===1||s.show.includes('L'+k)){lines.push(lineOf(E,col,{dash:(k&&kindOf(...q.e)==='inf')?[14,12]:[]}))}
+    if(q.p===2&&s.show.includes('L'+k)&&isV(E)){pts.push({x:E.v,y:0,color:col,r:8})}
+    else if(q.p===2&&s.show.includes('L'+k)){pts.push({x:0,y:E.b,color:col,r:8});stairs.push({x:0,y:E.b,run:E.m[1],rise:E.m[0],color:col});pts.push({x:E.m[1],y:E.b+E.m[0],color:col,r:8})}
+  });
+  if(s.show.includes('sol')&&kindOf(...q.e)==='1'){const[x,y]=inter(...q.e);pts.push({x,y,color:GREEN,r:11,label:pt(x,y)})}
+  graph(cv,{...L,...(q.r?{x0:q.r[0],x1:q.r[1],y0:q.r[2],y1:q.r[3]}:{}),lines,pts,stairs});
+}
+function sub(E,x,y){if(isV(E))return 'س = '+ar(x)+' ✓';const bs=E.bh||ar(Math.abs(E.b));return ar(y)+' = '+(E.m[1]===1?ar(E.m[0]):'('+slopeH(E)+')')+' × ('+ar(x)+')'+(E.b>=0?' + '+bs:' − '+bs)+' ✓'}
+function work(){
+  const q=Q[i],s=S[i];const ex=(q.n<=18)?' · مثال '+ar(q.p):'';
+  let h='<span class="tag">'+['','الحصة الأولى','الحصة الثانية','الواجب'][sess]+'</span><div class="secb"><span class="fq">فقرة '+(q.src==='tk'?'تأكد':'تدرب وحل المسائل')+'</span><span class="pg">صفحة '+ar(q.n<=17?161:162)+'</span></div><div class="qno">السؤال '+ar(q.n)+ex+'</div>';
+  if(q.p===1){
+    h+='<p class="qt">استعمل التمثيل البياني المجاور لتحدد ما إذا كان النظام الآتي متسقًا أم غير متسق، ومستقلًا أم غير مستقل:</p><div class="card">'+eqLine(q.e[0],'b')+eqLine(q.e[1],'r')+'</div>';
+    const right=kindOf(...q.e);
+    h+='<div class="ans3">'+['1','0','inf'].map(k=>{let c='btn';if(s.ans===k)c+=k===right?' good':' bad';else if(s.ans&&k===right)c+=' good';return '<button class="'+c+'" data-k="'+k+'">'+KIND[k].replace(' · ','<br>')+'</button>'}).join('')+'</div>';
+    if(s.ans){const[A,B]=q.e;h+='<ul class="steps"><li>'+(s.ans===right?'✓ إجابة صحيحة':'✗ الإجابة الصحيحة: '+KIND[right])+'</li>'+(A.o||B.o?'<li>حوّلي: '+(B.o?B.o+' ← '+eqH(B):'')+'</li>':'')+'<li>الميلان: '+slopeH(A)+' و '+slopeH(B)+' · المقطعان: '+ar(A.b)+' و '+ar(B.b)+'</li></ul>'}
+  }
+  if(q.p===2){
+    h+='<p class="qt">مثّل النظام الآتي بيانيًا، وأوجد عدد حلوله، وإن كان واحدًا فاكتبه:</p><div class="card">'+eqLine(q.e[0],'b')+eqLine(q.e[1],'r')+'</div>';
+    if(unlocked(s))h+='<div class="row">'+q.e.map((E,k)=>'<button class="btn'+(s.show.includes('L'+k)?' on':'')+'" data-s="L'+k+'">تلميح: ارسمي '+(k?'الثانية':'الأولى')+'</button>').join('')+'</div>';
+    else h+='<div class="hint">حلّي على دفترك أولًا، ثم أدخلي إجابتك. يظهر التلميح بعد أول محاولة.</div>';
+    const st=[];q.e.forEach((E,k)=>{if(s.show.includes('L'+k)){const nm=k?'الثانية':'الأولى',c=k?'r':'b';
+      if(isV(E)){st.push('<li><b class="'+c+'">'+nm+':</b> '+eqH(E)+'<br>مستقيم رأسي: كل نقاطه إحداثيها السيني '+ar(E.v)+'، ويمر بالنقطة '+pt(E.v,0)+'</li>');return}
+      st.push('<li><b class="'+c+'">'+nm+':</b> '+(E.o?E.o+' ← ':'')+eqH(E)+'<br>المقطع الصادي '+pt(0,E.b)+'، ثم الميل '+slopeH(E)+': '+ar(E.m[1])+' لليمين و'+ar(Math.abs(E.m[0]))+(E.m[0]>0?' لأعلى':' لأسفل')+' ← '+pt(E.m[1],E.b+E.m[0])+'</li>')}});
+    h+='<ul class="steps">'+st.join('')+'</ul>';
+    h+='<div class="card"><b>إجابة الصف: عدد الحلول، والحل إن كان واحدًا</b><div class="pair"><span>(</span>'+stp(0)+'<span>،</span>'+stp(1)+'<span>)</span></div><div class="ans3">'+['1','0','inf'].map(k=>'<button class="btn'+(s.num===k?' on':'')+'" data-n="'+k+'">'+['حل واحد','لا يوجد حل','عدد لا نهائي'][['1','0','inf'].indexOf(k)]+'</button>').join('')+'</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn solid" id="chk">تحقّقي</button></div><div class="msg" id="msg"></div></div>';
+  }
+  if(q.p===3){
+    h+='<p class="qt">'+q.story+'</p>';
+    if(unlocked(s))h+='<div class="row"><button class="btn'+(s.show.includes('e')?' on':'')+'" data-s="e">اكتبي المعادلتين</button><button class="btn'+(s.show.includes('g')?' on':'')+'" data-s="g">مثّليهما بيانيًا</button></div>';
+    else h+='<div class="hint">حلّي على دفترك أولًا، ثم أدخلي إجابتك. يظهر التلميح بعد أول محاولة.</div>';
+    if(s.show.includes('e'))h+='<div class="card" style="margin-top:10px">لتكن س = '+q.xl+'، ص = '+q.yl+'<div class="eq b">'+q.names[0]+': '+eqH(q.e[0])+'</div><div class="eq r">'+q.names[1]+': '+eqH(q.e[1])+'</div></div>';
+    h+='<div class="card" style="margin-top:10px"><b>إجابة الصف: '+(q.ask||q.xl)+'</b><div class="pair">'+stp(0)+'<span>'+(q.year?'هـ':q.unit)+'</span></div><div class="row"><button class="btn solid" id="chk">تحقّقي</button></div><div class="msg" id="msg"></div></div>';
+  }
+  $('work').innerHTML=h;
+  $('work').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{s.ans=b.dataset.k;s.done=true;work();dots()});
+  $('work').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(!s.done)s.hinted=true;saveHW();s.show.includes(k)?s.show=s.show.filter(x=>x!==k):s.show.push(k);work();draw()});
+  $('work').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[j,d]=b.dataset.d.split(',').map(Number);const lo=q.p===3?0:-10,hi=q.p===3?q.xmax:10;s.v[j]=Math.max(lo,Math.min(hi,s.v[j]+d));b.parentNode.querySelector('output').textContent=ar((q.year||0)+s.v[j])});
+  $('work').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{s.num=b.dataset.n;$('work').querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x===b))});
+  const cb=$('chk');if(cb)cb.onclick=check;
+  if(s.msg){$('msg').className='msg '+s.msg[0];$('msg').innerHTML=s.msg[1]}
+  {const L2=inS();$('prev').disabled=i===L2[0];$('next').disabled=i===L2[L2.length-1];}
+}
+const stp=j=>'<span class="step"><button data-d="'+j+',1" aria-label="زيادة">+</button><output>'+ar((Q[i].year||0)+S[i].v[j])+'</output><button data-d="'+j+',-1" aria-label="نقص">−</button></span>';
+function check(){
+  const q=Q[i],s=S[i],[A,B]=q.e,k=kindOf(A,B);let ok,txt;
+  if(q.p===2){
+    if(!s.num){ok=false;txt='اختاري عدد الحلول أولًا'}
+    else if(k==='1'){const[x,y]=inter(A,B),exact=Number.isInteger(x)&&Number.isInteger(y);
+      const near=Math.abs(s.v[0]-x)<=1&&Math.abs(s.v[1]-y)<=1;ok=s.num==='1'&&(exact?(s.v[0]===x&&s.v[1]===y):near);
+      if(s.num!=='1')txt='✗ ارسمي المستقيمين: هل يتقاطعان؟ وكم مرة؟';
+      else if(!ok)txt='✗ عدد الحلول صحيح، لكن انظري جيدًا أين يتقاطع المستقيمان';
+      else txt=exact?'✓ صحيح! حل واحد هو '+pt(x,y)+'<ul class="steps"><li class="b">'+sub(A,x,y)+'</li><li class="r">'+sub(B,x,y)+'</li></ul>'
+        :'✓ تقدير جيد! الحل ليس عددًا صحيحًا، والحل الدقيق '+q.exact+' ≈ '+pt(Math.round(x*10)/10,Math.round(y*10)/10)+'<br>التمثيل البياني يعطي أحيانًا حلًا تقريبيًا';}
+    else if(k==='0'){ok=s.num==='0';txt=ok?'✓ صحيح! الميل نفسه '+(isV(A)?'':slopeH(A))+' والمقطعان مختلفان، فالمستقيمان متوازيان ولا يوجد حل (غير متسق)':'✗ ارسمي المستقيمين وانظري: هل يتقاطعان أصلًا؟'}
+    else{ok=s.num==='inf';txt=ok?'✓ صحيح! بعد التحويل المعادلتان هما '+eqH(A)+'، فالمستقيمان منطبقان وللنظام عدد لا نهائي من الحلول (متسق وغير مستقل)':'✗ حوّلي المعادلتين إلى صورة ص = م س + ب وقارني بينهما'}
+  }else if(q.year){ok=s.v[0]===q.target;txt=ok?q.okMsg:'✗ ليس بعد. مثّلي المعادلتين، ثم ابحثي عن أول عام يكون فيه المستقيم الأزرق فوق الأحمر';
+  }else{const[x,y]=inter(A,B);ok=s.v[0]===x;
+    txt=ok?'✓ صحيح! '+(q.when||'بعد '+ar(x)+' '+q.unit)+' يتساويان عند '+ar(y)+' '+q.yu+(q.after||''):'✗ ليس بعد. مثّلي المعادلتين وابحثي عن نقطة التقاطع';}
+  if(!s.done){if(ok){s.stars=(s.tries||0)===0&&!s.hinted?3:(s.tries||0)<=1?2:1;txt+='<div class="gold" style="font-size:30px">'+'★'.repeat(s.stars)+'<span style="opacity:.25">'+'★'.repeat(3-s.stars)+'</span></div>'}else s.tries=(s.tries||0)+1}
+  if(ok){s.done=true;if(!s.show.includes('sol'))s.show.push('sol');if(q.p===3&&!s.show.includes('g'))s.show.push('g')}
+  s.msg=[ok?'ok':'no',txt];saveHW();work();draw();const all=hwProg();dots();if(ok&&all&&!window.__certShown){window.__certShown=1;setTimeout(openCert,900)}
+}
+
+function openCert(){let nm='';try{nm=localStorage.getItem('hw51name')||''}catch(e){}
+  const L2=Q.map((q,j)=>j).filter(j=>Q[j].s===3),st=L2.reduce((a,j)=>a+(S[j].stars||0),0),mx=L2.length*3,big=st>=mx*.9?3:st>=mx*.7?2:1;
+  let dt='';try{dt=new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  const c=$('cert');c.classList.add('on');
+  if(!nm){c.innerHTML='<div class="cbox"><h2>أحسنتِ! أتممتِ الواجب 🎉</h2><p>اكتبي اسمك الثلاثي ليظهر على شهادتك:</p><input id="cnm" maxlength="40" class="cin" placeholder="اسمك الثلاثي"><div class="row" style="justify-content:center;margin-top:12px"><button class="btn solid" id="cok">اعرضي الشهادة</button><button class="btn" id="cx">إغلاق</button></div></div>';
+    $('cok').onclick=()=>{const v=$('cnm').value.replace(/\s+/g,' ').trim().slice(0,40);if(!v)return;try{localStorage.setItem('hw51name',v)}catch(e){}openCert()};$('cx').onclick=()=>c.classList.remove('on');return}
+  c.innerHTML='<div class="cbox cert"><div class="cstar">'+'★'.repeat(big)+'<span style="opacity:.25">'+'★'.repeat(3-big)+'</span></div><h2>شهادة شكر وتقدير</h2>'+
+   '<p>تتقدّم معلمة الرياضيات <b>لطفيه الطلحي</b> بالشكر والتقدير للطالبة</p><div class="cname"></div>'+
+   '<p>لإتمامها واجب الدرس ٥-١: حل نظام من معادلتين خطيتين بيانيًا<br>فقرة تدرب وحل المسائل: الأسئلة من ١٨ إلى ٢٩</p>'+
+   '<div class="cpts">مجموع النجوم: ★ '+ar(st)+' من '+ar(mx)+'</div><p class="cfoot">متوسطة السيل الصغير · الصف الثالث متوسط'+(dt?' · '+dt:'')+'</p></div>'+
+   '<p class="chint">📸 صوّري الشاشة وأرسلي الصورة لمعلمتك على Teams</p><div class="row" style="justify-content:center"><button class="btn" id="cedit">تعديل الاسم</button><button class="btn solid" id="cx">إغلاق</button></div>';
+  c.querySelector('.cname').textContent=nm;
+  $('cx').onclick=()=>c.classList.remove('on');$('cedit').onclick=()=>{try{localStorage.removeItem('hw51name')}catch(e){}openCert()};
+}
+function go(j){i=j;dots();work();draw();window.scrollTo({top:0,behavior:'smooth'})}
+const step=d=>{const L2=inS(),k=L2.indexOf(i)+d;if(k>=0&&k<L2.length)go(L2[k])};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+
+function intro(){
+  const mk=(id,lines,pts)=>graph($(id),{x0:-5,x1:5,y0:-5,y1:5,xs:1,ys:1,lab:10,ylab:10,center:true,lines,pts:pts||[]});
+  graph($('cvWhy'),{x0:0,x1:500,y0:0,y1:3000,xs:50,ys:500,lab:100,ylab:500,pad:{l:46,r:12,t:12,b:28},
+    lines:[{m:4,b:1500,color:BLUE,from:0,to:500},{m:10,b:0,color:RED,from:0,to:500}],pts:[{x:250,y:2500,color:GREEN,r:8,label:pt(250,2500)}]});
+  mk('k1',[{m:2,b:-1,color:BLUE},{m:-1.5,b:2,color:RED}]);
+  mk('k2',[{m:1.5,b:-1,color:BLUE},{m:1.5,b:-1,color:RED,dash:[12,10]}]);
+  mk('k3',[{m:2,b:-2,color:BLUE},{m:2,b:2,color:RED}]);
+}
+function show(){const z=sess===0;$('intro').classList.toggle('on',z);document.querySelector('.q').style.display=z?'none':'';document.querySelector('.nav').style.display=z?'none':'';$('dots').style.display=z?'none':'';
+  document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',+b.dataset.ss===sess));if(z)intro()}
+$('goS1').onclick=()=>{sess=1;show();go(inS()[0])};
+['cvWhy','k1','k2','k3'].forEach(id=>{const r=new ResizeObserver(()=>{if(sess===0)intro()});r.observe($(id))});
+document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{sess=+b.dataset.ss;show();if(sess)go(inS()[0]);else window.scrollTo({top:0,behavior:'smooth'})});
+const ro=new ResizeObserver(draw);ro.observe($('cv'));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
+show();go(inS()[0]);
+}
+</script>
+</body>
+</html>
