@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار قصير: الأنظمة الخطية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: short cheerful warm-up quiz
+   IDEA: a one-page printed quiz card with three numbered sections
+   PICTURE: ready-made graphs on graph paper beside the questions
+   COLOUR and TYPE: pink-violet-sky header, violet buttons, blue/red lines; Tajawal
+   LAYOUT: header, three section bands, check button and score card */
+:root{color-scheme:light;--page:#fffaf5;--ink:#2d2350;--line:#e4dcff;--v:#7c4dff;--ok:#12b886;--red:#f0436a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:19px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+header{background:linear-gradient(120deg,#ffd6e5 0%,#e3d9ff 45%,#c9f1ff 100%);padding:20px max(4vw,16px)}
+h1{margin:0;font-size:clamp(26px,4vw,40px);color:#4b2bbf;line-height:1.15}
+.sub{margin:4px 0;color:#5a4a86}.who{display:inline-block;background:rgba(255,255,255,.75);color:#6b3fe0;font-weight:800;font-size:16px;border-radius:999px;padding:3px 14px}
+main{max-width:980px;margin:auto;padding:18px max(4vw,16px) 40px}
+.sec{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#ff6b9a,#b05cff);color:#fff;border-radius:16px;padding:10px 18px;margin:22px 0 12px;font-size:clamp(21px,2.6vw,26px);font-weight:800}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(124,77,255,.08)}
+.card.right{border-color:var(--ok)}.card.wrong{border-color:var(--red)}
+.qh{font-weight:800;font-size:21px;margin:0 0 8px}.qh b{color:#d6336c}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:center}
+@media(max-width:640px){.qrow{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:1/1;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;direction:ltr}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.eq{font-size:clamp(23px,2.8vw,28px);font-weight:800;line-height:1.4}.b{color:#1d6fd1}.r{color:#f0436a}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;font:800 19px Tajawal,sans-serif;cursor:pointer;text-align:start;min-height:52px;display:flex;align-items:center;gap:10px}
+.opt .l{width:34px;height:34px;flex:none;border-radius:50%;background:#f3efff;color:#4b2bbf;display:grid;place-items:center}
+.opt.sel{border-color:var(--v);background:#f3efff}.opt.sel .l{background:var(--v);color:#fff}
+.opt.good{border-color:var(--ok);background:#d3f9e8}.opt.good .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--red);background:#ffe3ea}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+.exp{margin-top:8px;font-size:18px;font-weight:700}.exp.ok{color:#0b7a59}.exp.no{color:#c92a4b}
+.btn{border:2px solid var(--v);background:var(--v);color:#fff;border-radius:14px;padding:12px 22px;font:800 20px Tajawal,sans-serif;cursor:pointer;min-height:52px}
+.btn.alt{background:#fff;color:var(--v)}
+.score{text-align:center;background:#fff;border:3px solid #ffd43b;border-radius:20px;padding:18px;margin:18px 0}
+.score .st{font-size:46px;color:#f59f00;line-height:1}.score .n{font-size:30px;font-weight:800;color:#4b2bbf}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>اختبار قصير: حل نظام من معادلتين بيانيًا</h1>
+  <p class="sub">الصف الثالث متوسط · مراجعة الدرس ٥-١ · ٥ أسئلة بدون رسم</p>
+  <span class="who">المعلمة: لطفيه الطلحي · متوسطة السيل الصغير</span>
+</header>
+<main id="quiz"></main>
+<script>
+{
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>{let s=String(Math.round(n*100)/100);return s.replace('-','−').replace('.','٫').replace(/\d/g,d=>AR[d])};
+const $=id=>document.getElementById(id);
+const PAL={'--grid':'#c9c2e8','--gridM':'#c9c2e8','--axis':'#2d2350','--bg':'#ffffff'};const css=v=>PAL[v];
+const pt=(x,y)=>'('+ar(x)+'، '+ar(y)+')';
+function graph(cv,g){
+  const W=cv.clientWidth,H=cv.clientHeight,d=window.devicePixelRatio||1;
+  cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.direction='rtl';
+  const p=g.pad||{l:12,r:12,t:12,b:12};
+  const X=x=>p.l+(x-g.x0)/(g.x1-g.x0)*(W-p.l-p.r), Y=y=>H-p.b-(y-g.y0)/(g.y1-g.y0)*(H-p.t-p.b);
+  g.X=X;g.Y=Y;g.inv=(px,py)=>[g.x0+(px-p.l)/(W-p.l-p.r)*(g.x1-g.x0),g.y0+(H-p.b-py)/(H-p.t-p.b)*(g.y1-g.y0)];
+  c.clearRect(0,0,W,H);const gm=css('--grid'),gM=css('--gridM');
+  const gl=(i,f)=>{const maj=Math.round(i)%5===0;c.strokeStyle=maj?gM:gm;c.lineWidth=1.3;c.beginPath();f();c.stroke()};
+  for(let x=Math.ceil(g.x0/g.xs)*g.xs;x<=g.x1;x+=g.xs)gl(x/g.xs,()=>{c.moveTo(X(x),Y(g.y0));c.lineTo(X(x),Y(g.y1))});
+  for(let y=Math.ceil(g.y0/g.ys)*g.ys;y<=g.y1;y+=g.ys)gl(y/g.ys,()=>{c.moveTo(X(g.x0),Y(y));c.lineTo(X(g.x1),Y(y))});
+  const ax=css('--axis');c.strokeStyle=ax;c.fillStyle=ax;c.lineWidth=3;
+  const ox=Math.min(Math.max(0,g.x0),g.x1),oy=Math.min(Math.max(0,g.y0),g.y1);
+  c.beginPath();c.moveTo(X(g.x0),Y(oy));c.lineTo(X(g.x1),Y(oy));c.moveTo(X(ox),Y(g.y0));c.lineTo(X(ox),Y(g.y1));c.stroke();
+  const small=W<420;c.font='bold '+(small?10:(g.center?13:15))+'px Tajawal,sans-serif';c.textAlign='center';c.textBaseline='top';
+  const lstep=g.lab||g.xs*(small?2:1);
+  for(let x=Math.ceil(g.x0/lstep)*lstep;x<=g.x1;x+=lstep){if(x===0&&g.center)continue;c.fillText(ar(x),X(x),Math.min(Y(oy)+4,H-16))}
+  c.textAlign='right';c.textBaseline='middle';
+  const ylstep=g.ylab||g.ys*(small?2:1);
+  for(let y=Math.ceil(g.y0/ylstep)*ylstep;y<=g.y1;y+=ylstep){if(y===0&&g.center)continue;c.fillText(ar(y),Math.max(X(ox)-5,p.l-5>20?p.l-5:28),Y(y))}
+  c.font='bold 18px Tajawal,sans-serif';c.textAlign='center';
+  c.fillText('س',X(g.x1)-10,Y(oy)-14);c.fillText('ص',X(ox)+14,Y(g.y1)+12);
+  if(g.center){c.font='bold 14px Tajawal,sans-serif';c.fillText('م',X(0)-10,Y(0)+12)}
+  for(const L of g.lines||[]){c.save();c.strokeStyle=L.color;c.lineWidth=L.w||4;c.setLineDash(L.dash||[]);c.lineCap='round';
+    const xa=L.from??g.x0,xb=L.to??g.x1;c.beginPath();c.moveTo(X(xa),Y(L.m*xa+L.b));c.lineTo(X(xb),Y(L.m*xb+L.b));c.stroke();c.restore()}
+  for(const S of g.stairs||[]){c.save();c.strokeStyle=S.color;c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();
+    c.moveTo(X(S.x),Y(S.y));c.lineTo(X(S.x+S.run),Y(S.y));c.lineTo(X(S.x+S.run),Y(S.y+S.rise));c.stroke();c.setLineDash([]);
+    const ex=X(S.x+S.run),ey=Y(S.y+S.rise),sg=Math.sign(ey-Y(S.y));
+    if(sg){c.fillStyle=S.color;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-8,ey-12*sg);c.lineTo(ex+8,ey-12*sg);c.closePath();c.fill()}c.restore()}
+  for(const P of g.pts||[]){c.beginPath();c.arc(X(P.x),Y(P.y),P.r||9,0,7);c.fillStyle=P.color;c.fill();c.lineWidth=3;c.strokeStyle=css('--bg');c.stroke();
+    if(P.label){c.font='bold 17px Tajawal,sans-serif';c.textAlign='center';const w=c.measureText(P.label).width+14,lx=Math.min(Math.max(X(P.x),w/2+4),W-w/2-4),ly=Y(P.y)-26<14?Y(P.y)+28:Y(P.y)-26;
+      c.fillStyle=css('--bg');c.fillRect(lx-w/2,ly-12,w,24);c.fillStyle=P.color;c.textBaseline='middle';c.fillText(P.label,lx,ly)}}
+  return g;
+}
+
+const L={x0:-6,x1:6,y0:-6,y1:6,xs:1,ys:1,lab:1,ylab:1,center:true};
+const TF=['صح','خطأ'],T3=['حل واحد · متسق ومستقل','لا يوجد حل · غير متسق','عدد لا نهائي · متسق وغير مستقل'];
+const SECS=[
+ {t:'الفقرة الأولى: اختاري الإجابة الصحيحة',qs:[
+  {q:'من التمثيل البياني المجاور، ما نوع النظام؟',g:[[-1,2],[2,-4]],o:T3,a:0,x:'المستقيمان يتقاطعان في نقطة واحدة، فللنظام حل واحد: متسق ومستقل.'},
+  {q:'من التمثيل البياني المجاور، ما حل النظام؟',g:[[1,1],[-2,4]],o:['(١، ٢)','(٢، ١)','(٠، ١)','(٢، ٠)'],a:0,two:1,x:'المستقيمان يتقاطعان في النقطة (١، ٢)، إذن حل النظام هو (١، ٢).'}]},
+ {t:'الفقرة الثانية: ضعي صح أو خطأ',qs:[
+  {q:'النظام الآتي متسق ومستقل:',e:['ص = ٢س + ٣','ص = ٢س − ١'],o:TF,a:1,two:1,x:'خطأ: الميلان متساويان (٢) والمقطعان مختلفان، فالمستقيمان متوازيان والنظام غير متسق.'},
+  {q:'للنظام الآتي عدد لا نهائي من الحلول:',e:['ص = −س + ٤','٢ص = −٢س + ٨'],o:TF,a:0,two:1,x:'صح: نقسم الثانية على ٢ فتصبح ص = −س + ٤، وهي نفس الأولى، فالمستقيمان منطبقان.'}]},
+ {t:'الفقرة الثالثة: حددي نوع النظام وعدد حلوله',qs:[
+  {q:'ما نوع النظام الآتي، وكم عدد حلوله؟',e:['ص = ٣س − ١','ص = −س + ٣'],o:T3,a:0,x:'الميلان مختلفان (٣ و −١)، فالمستقيمان يتقاطعان في نقطة واحدة: حل واحد، والنظام متسق ومستقل.'}]}
+];
+const LET=['أ','ب','ج','د'];let ans={},checked=false,n=0;
+SECS.forEach(s=>s.qs.forEach(q=>{q.id=++n}));
+function render(){let h='';
+  SECS.forEach(s=>{h+='<div class="sec">'+s.t+'</div>';
+    s.qs.forEach(q=>{const a=ans[q.id],cls=checked?(a===q.a?' right':' wrong'):'';
+      const opts='<div class="opts'+(q.two?' two':'')+'">'+q.o.map((t,k)=>{let c='opt';if(a===k)c+=' sel';if(checked){if(k===q.a)c+=' good';else if(a===k)c+=' bad'}
+        return '<button class="'+c+'" data-q="'+q.id+'" data-k="'+k+'"'+(checked?' disabled':'')+'><span class="l">'+LET[k]+'</span>'+t+'</button>'}).join('')+'</div>';
+      const body=(q.e?'<div style="margin-bottom:10px">'+q.e.map((t,k)=>'<div class="eq '+(k?'r':'b')+'">'+t+'</div>').join('')+'</div>':'')+opts+
+        (checked?'<div class="exp '+(a===q.a?'ok':'no')+'">'+(a===q.a?'✓ ':'✗ ')+q.x+'</div>':'');
+      h+='<div class="card'+cls+'"><p class="qh"><b>س'+ar(q.id)+':</b> '+q.q+'</p>'+(q.g?'<div class="qrow"><div>'+body+'</div><div class="fig"><canvas data-g="'+q.id+'"></canvas></div></div>':body)+'</div>'})});
+  const done=Object.keys(ans).length;
+  if(!checked)h+='<div class="row" style="margin-top:10px"><button class="btn" id="chk"'+(done<n?' disabled style="opacity:.5"':'')+'>تحقّقي من إجاباتي ('+ar(done)+' من '+ar(n)+')</button></div>';
+  else{const ok=SECS.flatMap(s=>s.qs).filter(q=>ans[q.id]===q.a).length,st=ok===n?3:ok>=n-1?2:ok>=2?1:0;
+    h+='<div class="score"><div class="st">'+'★'.repeat(st)+'<span style="opacity:.2">'+'★'.repeat(3-st)+'</span></div><div class="n">درجتك: '+ar(ok)+' من '+ar(n)+'</div><p>'+(ok===n?'ممتاز! أنتِ جاهزة للدرس القادم 🌸':ok>=3?'أحسنتِ! راجعي الأسئلة باللون الأحمر.':'راجعي الدرس مرة أخرى، وانتبهي لقيم م و ب.')+'</p><div class="row"><button class="btn alt" id="again">أعيدي الاختبار</button></div></div>'}
+  $('quiz').innerHTML=h;
+  $('quiz').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ans[+b.dataset.q]=+b.dataset.k;render()});
+  const c=$('chk');if(c)c.onclick=()=>{if(Object.keys(ans).length<n)return;checked=true;render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
+  const ag=$('again');if(ag)ag.onclick=()=>{ans={};checked=false;render();window.scrollTo({top:0,behavior:'smooth'})};
+  drawAll();
+}
+function drawAll(){document.querySelectorAll('canvas[data-g]').forEach(cv=>{const q=SECS.flatMap(s=>s.qs).find(x=>x.id===+cv.dataset.g);
+  graph(cv,{...L,lines:q.g.map((l,k)=>({m:l[0],b:l[1],color:k?'#f0436a':'#1d6fd1'})),pts:[]})})}
+addEventListener('resize',drawAll);
+render();
+}
+</script>
+</body>
+</html>
