@@ -111,8 +111,8 @@ const LET=['أ','ب','ج','د'];let ans={},checked=false,n=0,nm='',tries=0;
 try{nm=localStorage.getItem('qz51name')||'';tries=+(localStorage.getItem('qz51tries')||0)}catch(e){}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 SECS.forEach(s=>s.qs.forEach(q=>{q.id=++n}));
-function render(){let h='<div class="card namec"><label for="nm" class="qh">اسمك الثلاثي:</label><input id="nm" maxlength="40" placeholder="اكتبي اسمك هنا" value="'+esc(nm)+'"'+(checked?' disabled':'')+'></div>';
-  SECS.forEach(s=>{h+='<div class="sec">'+s.t+'</div>';
+function render(){let h=checked?'':'<div class="card namec"><label for="nm" class="qh">اسمك الثلاثي:</label><input id="nm" maxlength="40" placeholder="اكتبي اسمك هنا" value="'+esc(nm)+'"></div>';
+  if(!checked)SECS.forEach(s=>{h+='<div class="sec">'+s.t+'</div>';
     s.qs.forEach(q=>{const a=ans[q.id],cls=checked?(a===q.a?' right':' wrong'):'';
       const opts='<div class="opts'+(q.two?' two':'')+'">'+q.o.map((t,k)=>{let c='opt';if(a===k)c+=' sel';if(checked){if(k===q.a)c+=' good';else if(a===k)c+=' bad'}
         return '<button class="'+c+'" data-q="'+q.id+'" data-k="'+k+'"'+(checked?' disabled':'')+'><span class="l">'+LET[k]+'</span>'+t+'</button>'}).join('')+'</div>';
@@ -125,8 +125,7 @@ function render(){let h='<div class="card namec"><label for="nm" class="qh">اس
   else{const all=SECS.flatMap(s=>s.qs),ok=all.filter(q=>ans[q.id]===q.a).length,st=ok===n?3:ok>=n-1?2:ok>=2?1:0;
     let dt='';try{dt=new Date().toLocaleString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){}
     h+='<div class="score" id="res"><div class="st">'+'★'.repeat(st)+'<span style="opacity:.2">'+'★'.repeat(3-st)+'</span></div><div style="font-weight:800;color:#5a4a86">نتيجة الاختبار القصير · الدرس ٥-١</div><div class="rname">'+esc(nm.trim())+'</div><div class="n">درجتك: '+ar(ok)+' من '+ar(n)+'</div>'+
-      '<div class="marks">'+all.map(q=>'<span class="'+(ans[q.id]===q.a?'m-ok':'m-no')+'">س'+ar(q.id)+' '+(ans[q.id]===q.a?'✓':'✗')+'</span>').join('')+'</div>'+
-      '<p>'+(ok===n?'ممتاز! أنتِ جاهزة للدرس القادم 🌸':ok>=3?'أحسنتِ! راجعي الأسئلة باللون الأحمر.':'راجعي الدرس مرة أخرى، وانتبهي لقيم م و ب.')+'</p>'+
+      '<p>'+(ok===n?'ممتاز! أنتِ جاهزة للدرس القادم 🌸':ok>=3?'أحسنتِ! سنراجع الإجابات معًا في الحصة.':'راجعي الدرس مرة أخرى، وانتبهي لقيم م و ب.')+'</p>'+
       '<p class="rfoot">المحاولة رقم '+ar(tries)+'<br>'+(dt?'<span dir="rtl">'+dt+'</span><br>':'')+'المعلمة: لطفيه الطلحي · متوسطة السيل الصغير</p></div>'+
       '<p style="text-align:center;font-weight:800;color:#6b3fe0;font-size:20px">📸 صوّري هذه البطاقة وأرسليها لمعلمتك في الدردشة</p><div class="row"><button class="btn alt" id="again">أعيدي الاختبار</button></div>'}
   $('quiz').innerHTML=h;
